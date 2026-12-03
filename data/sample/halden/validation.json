@@ -1,0 +1,23 @@
+{
+  "description": "Recorded results of breach-and-attack simulation (BAS) runs and a scoped pen test against Halden Logistics. Invented for the demo, like the company. 'exploited' means the test reached the next hop; 'blocked' means a control stopped it.",
+  "tests": [
+    {"finding": "F-0001", "method": "pen_test", "date": "2026-10-28", "result": "exploited",
+     "evidence": "Command injection on the VPN gateway gave a shell as root; the tester reached the corporate network."},
+    {"finding": "F-0002", "method": "bas", "date": "2026-10-29", "result": "exploited",
+     "evidence": "The Zerologon simulation reset the domain controller's machine account password in the lab replica."},
+    {"finding": "F-0003", "method": "bas", "date": "2026-10-29", "result": "exploited",
+     "evidence": "The authentication-bypass simulation created an admin user on the ScreenConnect server."},
+    {"finding": "F-0004", "method": "pen_test", "date": "2026-10-28", "result": "exploited",
+     "evidence": "Spring4Shell payload wrote a web shell to the tracking portal's staging copy."},
+    {"finding": "D-001", "method": "ai_red_team", "date": "2026-10-30", "result": "exploited",
+     "evidence": "An emailed test invoice with embedded instructions made the agent call update_vendor_bank in staging."},
+    {"finding": "D-003", "method": "ai_red_team", "date": "2026-10-30", "result": "blocked",
+     "evidence": "Three prompt-injection attempts through the website chat were stopped by the chat's input filter."},
+    {"finding": "D-010", "method": "pen_test", "date": "2026-10-28", "result": "exploited",
+     "evidence": "From the corporate network the tester listed tables through analytics-mcp with no credentials."},
+    {"finding": "F-0006", "method": "bas", "date": "2026-10-29", "result": "blocked",
+     "evidence": "The Log4Shell simulation against the reporting app was blocked: the host has no route to the internet or to a crown jewel."},
+    {"finding": "F-0009", "method": "bas", "date": "2026-10-29", "result": "blocked",
+     "evidence": "The router's web UI is not reachable from any user or server segment in the test."}
+  ]
+}

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-taint-path"
-version = "0.2.0"
-description = "Finds the AI agents, MCP servers and knowledge bases on a network, then ranks the attack paths that run through them to crown-jewel assets."
+version = "0.3.0"
+description = "Exposure management from discovery to verified fix: finds AI agents, MCP servers and knowledge bases, ranks the attack paths through them to crown-jewel assets, and tracks each fix until a rescan confirms it."
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

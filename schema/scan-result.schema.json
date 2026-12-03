@@ -25,7 +25,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": "1.1"
+      "const": "1.2"
     },
     "tool": {
       "type": "object",
@@ -439,6 +439,66 @@
               }
             }
           }
+        }
+      }
+    },
+    "remediation_loop": {
+      "description": "The remediation loop: tickets routed by the action policy, verified by rescan, with outcome metrics and evaluations.",
+      "type": "object",
+      "required": [
+        "as_of",
+        "opened",
+        "policy",
+        "tickets",
+        "metrics",
+        "evaluation"
+      ],
+      "properties": {
+        "as_of": {
+          "type": "string"
+        },
+        "opened": {
+          "type": "string"
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "when",
+              "does",
+              "why"
+            ]
+          }
+        },
+        "tickets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ticket"
+          }
+        },
+        "metrics": {
+          "type": "object",
+          "required": [
+            "exposure_index_start",
+            "exposure_index_verified",
+            "exposure_index_claimed",
+            "verified_reduction_pct",
+            "claimed_reduction_pct",
+            "median_days_to_verified",
+            "reopened",
+            "sla_breached"
+          ]
+        },
+        "evaluation": {
+          "type": "object",
+          "required": [
+            "explanations",
+            "explanations_grounded",
+            "ai_drafts_rejected",
+            "confidence_vs_tests"
+          ]
         }
       }
     }
@@ -1132,6 +1192,264 @@
         "host": {
           "type": "string",
           "description": "The asset whose config holds the credential."
+        }
+      }
+    },
+    "ticket": {
+      "type": "object",
+      "required": [
+        "id",
+        "finding",
+        "asset",
+        "owner",
+        "priority",
+        "sla_days",
+        "due",
+        "sla_breached",
+        "lane",
+        "actions",
+        "paths",
+        "confidence",
+        "validation",
+        "exposure_state",
+        "state",
+        "closed_on",
+        "risk_removed",
+        "history",
+        "explanation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^T-\\d{3}$"
+        },
+        "finding": {
+          "type": "string"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "asset": {
+          "type": "string"
+        },
+        "asset_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "owner": {
+          "type": "string"
+        },
+        "priority": {
+          "enum": [
+            "P1",
+            "P2",
+            "P3"
+          ]
+        },
+        "sla_days": {
+          "type": "integer"
+        },
+        "due": {
+          "type": "string",
+          "format": "date"
+        },
+        "sla_breached": {
+          "type": "boolean"
+        },
+        "lane": {
+          "enum": [
+            "automatic",
+            "approval",
+            "manual"
+          ]
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "text",
+              "mode",
+              "rule",
+              "reversible"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "containment",
+                  "fix"
+                ]
+              },
+              "text": {
+                "type": "string"
+              },
+              "mode": {
+                "enum": [
+                  "automatic",
+                  "approval",
+                  "manual"
+                ]
+              },
+              "rule": {
+                "type": "string",
+                "pattern": "^P-\\d{2}$"
+              },
+              "reversible": {
+                "type": "boolean"
+              },
+              "approver": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "automatic_actions_done": {
+          "type": "array"
+        },
+        "paths": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "worst_path_score": {
+          "type": "number"
+        },
+        "reduction": {
+          "type": "number"
+        },
+        "reduction_pct": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "object",
+          "required": [
+            "level",
+            "reasons"
+          ],
+          "properties": {
+            "level": {
+              "enum": [
+                "high",
+                "medium",
+                "low"
+              ]
+            },
+            "reasons": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "validation": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "method": {
+              "enum": [
+                "bas",
+                "pen_test",
+                "ai_red_team"
+              ]
+            },
+            "date": {
+              "type": "string"
+            },
+            "result": {
+              "enum": [
+                "exploited",
+                "blocked"
+              ]
+            },
+            "evidence": {
+              "type": "string"
+            }
+          }
+        },
+        "exposure_state": {
+          "enum": [
+            "proven",
+            "reachable",
+            "theoretical"
+          ]
+        },
+        "state": {
+          "enum": [
+            "open",
+            "awaiting_approval",
+            "approved",
+            "in_progress",
+            "reported_fixed",
+            "reopened",
+            "verified_closed"
+          ]
+        },
+        "state_note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "closed_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "days_to_verified": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "risk_removed": {
+          "type": "number"
+        },
+        "history": {
+          "type": "array"
+        },
+        "explanation": {
+          "type": "object",
+          "required": [
+            "text",
+            "source",
+            "grounded",
+            "cited",
+            "unsupported"
+          ],
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "source": {
+              "type": "string"
+            },
+            "grounded": {
+              "type": "boolean"
+            },
+            "cited": {
+              "type": "array"
+            },
+            "unsupported": {
+              "type": "array"
+            },
+            "note": {
+              "type": "string"
+            },
+            "rejected_draft": {
+              "type": "string"
+            }
+          }
         }
       }
     }

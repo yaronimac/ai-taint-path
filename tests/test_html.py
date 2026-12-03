@@ -76,7 +76,7 @@ def test_dashboard_tells_the_story(report):
 def test_four_views_behind_tabs(report):
     page = render_html(report)
     tabs = re.findall(r'<a role="tab" id="tab-(\w+)" href="#(\w+)" aria-controls="(\w+)"', page)
-    assert [t[0] for t in tabs] == ["overview", "paths", "fixes", "ai"]
+    assert [t[0] for t in tabs] == ["overview", "paths", "fixes", "loop", "ai"]
     for name, href, panel in tabs:
         assert name == href == panel
         assert f'<section id="{panel}" class="panel" role="tabpanel" aria-labelledby="tab-{panel}"' in page

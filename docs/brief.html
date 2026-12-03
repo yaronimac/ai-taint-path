@@ -257,6 +257,28 @@ footer{font-size:.875rem;color:var(--muted)}
 </section>
 
 <section>
+  <h2>From a ranked plan to a verified fix</h2>
+  <p>A ranked list only matters if risk actually goes down. Version 0.3 adds the remediation loop: each fix becomes a
+  ticket, a fixed policy decides who acts, and a ticket closes only when a rescan agrees. The design follows how I ran
+  CTEM for enterprise customers at an MSSP: pre-approved automatic actions for reversible containment, tickets for
+  everything else, and a posture view the CISO trusts.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Decision</th><th>Choice</th><th>Why</th></tr></thead>
+    <tbody>
+    <tr><td>What runs automatically</td><td>Only reversible containment: a vendor mitigation or WAF/IPS signature for a KEV flaw on an internet-facing asset, a firewall rule limiting an open MCP server to its known clients, a rotated secret</td><td>Fast and safe to undo. Permanent fixes change systems their owners run, so a person makes them</td></tr>
+    <tr><td>What needs a named approver</td><td>Changes to an AI agent's approval settings, privilege cuts on production identities, anything on a crown jewel or the domain controller</td><td>These change a business workflow or are hard to undo; security should not change them alone</td></tr>
+    <tr><td>When a ticket closes</td><td>Only on a rescan that no longer detects the finding</td><td>An owner's "done" is a claim. In the sample, owners' reports would put the index at 172.6; rescans confirm 241.0</td></tr>
+    <tr><td>Where AI writes</td><td>The "why this matters" note on each ticket, from Claude or a template</td><td>Saves analyst time, and a wrong sentence is cheap and visible. A draft citing any ID, CVE or number not in the evidence is dropped</td></tr>
+    <tr><td>How sure we are</td><td>A confidence label from rules over the evidence, with its reasons, replaced by a recorded test result when there is one</td><td>Owners argue with a reason, not a score. Compared with tests: high 4 of 4 exploited, medium 2 of 3, low 0 of 2</td></tr>
+    </tbody>
+  </table></div>
+  <p>Outcome metrics on the sample company, three and a half weeks after the scan: 5 of
+  9 tickets verified closed, 1 reopened by rescan, a median of 10 days to a
+  verified fix, 4 tickets past their SLA, and the exposure index down 44.4% on verified
+  fixes alone.</p>
+</section>
+
+<section>
   <h2>Competitive landscape</h2>
   <p>Exposure platforms are strong at prioritization but treat AI agents as an add-on, while AI agent security startups
   find agents but don't rank them against the rest of the attack surface. The gap is joining the two, and the closest
@@ -335,6 +357,8 @@ footer{font-size:.875rem;color:var(--muted)}
     <tr><td>Ranking quality</td><td>Every planted critical path (known-exploited flaw or agent misconfiguration reaching a crown jewel) lands in the top 10</td><td>Test suite on the sample company</td><td><span class="tag built">Met</span></td></tr>
     <tr><td>Explainability</td><td>Every ranked path explains itself and maps to ATT&amp;CK, ATLAS or OWASP</td><td>Automated check: every hop carries a one-sentence reason, and every cited framework entry is verified</td><td><span class="tag built">Met</span></td></tr>
     <tr><td>SOAR integration</td><td>Every new critical path reaches the example playbook by webhook and opens a case, and all JSON validates against the published schema</td><td>Integration test and recorded demo</td><td><span class="tag">Schema met, webhook next</span></td></tr>
+    <tr><td>Verified risk reduction</td><td>The exposure index falls only on fixes a rescan confirms, and claimed and verified are shown side by side</td><td>Test suite on the sample company's remediation log</td><td><span class="tag built">Met</span></td></tr>
+    <tr><td>Grounded explanations</td><td>Every ticket explanation cites only IDs and numbers in its evidence; a draft that invents one is rejected</td><td>Grounding check on every ticket, plus tests with invented facts</td><td><span class="tag built">Met</span></td></tr>
     <tr><td>Time to brief</td><td>Discovery to board brief in under 5 minutes</td><td>Timed demo run</td><td><span class="tag">Next</span></td></tr>
     </tbody>
   </table></div>
