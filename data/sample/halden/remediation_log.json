@@ -1,0 +1,38 @@
+{
+  "description": "What happened to each remediation ticket after the scan of 2026-11-05: owner updates, approvals and rescans. Invented for the demo, like the company. A ticket is only verified when a rescan no longer detects the finding.",
+  "as_of": "2026-11-30",
+  "opened": "2026-11-05",
+  "events": [
+    {"finding": "F-0001", "date": "2026-11-05", "event": "contained", "note": "Vendor mitigation XML imported on the gateway by the SOAR playbook."},
+    {"finding": "F-0001", "date": "2026-11-08", "event": "reported_fixed", "by": "Network Team", "note": "Upgraded Ivanti Connect Secure to 22.7R2.4."},
+    {"finding": "F-0001", "date": "2026-11-09", "event": "rescan", "result": "not_detected"},
+
+    {"finding": "F-0003", "date": "2026-11-05", "event": "contained", "note": "Setup wizard path blocked at the WAF by the SOAR playbook."},
+    {"finding": "F-0003", "date": "2026-11-12", "event": "reported_fixed", "by": "IT Service Desk", "note": "Patch 23.9.8 installed."},
+    {"finding": "F-0003", "date": "2026-11-13", "event": "rescan", "result": "still_detected",
+     "note": "The scanner still sees build 23.9.7: the patch was staged but the service was not restarted."},
+
+    {"finding": "D-001", "date": "2026-11-06", "event": "approval_requested", "approver": "Finance Operations"},
+    {"finding": "D-001", "date": "2026-11-10", "event": "approved", "by": "Finance Operations"},
+    {"finding": "D-001", "date": "2026-11-14", "event": "reported_fixed", "by": "Finance Systems", "note": "update_vendor_bank and schedule_payment now need a named approver."},
+    {"finding": "D-001", "date": "2026-11-15", "event": "rescan", "result": "not_detected"},
+
+    {"finding": "D-003", "date": "2026-11-06", "event": "approval_requested", "approver": "Customer Experience"},
+
+    {"finding": "F-0016", "date": "2026-11-06", "event": "approval_requested", "approver": "Cloud Platform"},
+    {"finding": "F-0016", "date": "2026-11-17", "event": "approved", "by": "Cloud Platform"},
+    {"finding": "F-0016", "date": "2026-11-20", "event": "reported_fixed", "by": "Platform Engineering", "note": "AdministratorAccess replaced with a scoped build policy."},
+    {"finding": "F-0016", "date": "2026-11-21", "event": "rescan", "result": "not_detected"},
+
+    {"finding": "F-0004", "date": "2026-11-05", "event": "contained", "note": "Spring4Shell signature turned on in the WAF by the SOAR playbook."},
+    {"finding": "F-0004", "date": "2026-11-18", "event": "in_progress", "by": "Commerce Engineering", "note": "Upgrade to Spring 5.3.18 scheduled with the next release."},
+
+    {"finding": "D-012", "date": "2026-11-05", "event": "contained", "note": "Firewall rule limits the ops tools server to the two hosts discovery saw using it."},
+    {"finding": "D-012", "date": "2026-11-25", "event": "reported_fixed", "by": "Platform Engineering", "note": "OAuth added; server bound to the private interface."},
+    {"finding": "D-012", "date": "2026-11-26", "event": "rescan", "result": "not_detected"},
+
+    {"finding": "D-019", "date": "2026-11-05", "event": "contained", "note": "PDF_API_KEY rotated and old key revoked by the SOAR playbook."},
+    {"finding": "D-019", "date": "2026-11-12", "event": "reported_fixed", "by": "Engineering IT", "note": "Key moved to the OS keychain."},
+    {"finding": "D-019", "date": "2026-11-13", "event": "rescan", "result": "not_detected"}
+  ]
+}

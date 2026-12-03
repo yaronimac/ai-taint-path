@@ -1,8 +1,8 @@
 {
-  "schema_version": "1.1",
+  "schema_version": "1.2",
   "tool": {
     "name": "ai-taint-path",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "generated_at": "2026-11-05T00:00:00Z",
   "environment": {
@@ -7723,5 +7723,890 @@
         "on_a_path": false
       }
     ]
+  },
+  "remediation_loop": {
+    "as_of": "2026-11-30",
+    "opened": "2026-11-05",
+    "policy": [
+      {
+        "id": "P-01",
+        "when": "A secret or credential is exposed",
+        "does": "Rotate it and revoke sessions automatically; the owner moves it to a secret store",
+        "why": "Rotation is quick, reversible and stops reuse at once; it is what an analyst would do anyway."
+      },
+      {
+        "id": "P-02",
+        "when": "A CVE on the CISA KEV list sits on an internet-facing asset",
+        "does": "Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches",
+        "why": "Exploitation is already happening in the wild; a signature can be switched off if it breaks something."
+      },
+      {
+        "id": "P-03",
+        "when": "An MCP server or vector database answers without authentication",
+        "does": "Limit it to the hosts discovery saw using it, automatically; the owner adds authentication",
+        "why": "A firewall rule built from observed clients rarely breaks anything and is one click to undo."
+      },
+      {
+        "id": "P-04",
+        "when": "An AI agent can act on outside input with no human approval",
+        "does": "The agent's business owner approves the change before it is made",
+        "why": "Adding an approval step changes a business workflow; security should not change it alone."
+      },
+      {
+        "id": "P-05",
+        "when": "The fix cuts privileges on a production identity or touches a crown jewel or the domain controller",
+        "does": "A named approver signs off, then the owner makes the change in a change window",
+        "why": "A wrong cut can stop production or lock admins out, and is hard to undo quickly."
+      },
+      {
+        "id": "P-06",
+        "when": "Anything else",
+        "does": "The asset owner fixes it within the ticket's SLA",
+        "why": "Default: the owner knows the system best."
+      }
+    ],
+    "tickets": [
+      {
+        "id": "T-001",
+        "finding": "F-0001",
+        "title": "CVE-2024-21887: Ivanti Connect Secure and Policy Secure Command Injection Vulnerability",
+        "asset": "vpn-gw-01",
+        "asset_name": "Ivanti Connect Secure VPN gateway",
+        "owner": "Network Team",
+        "priority": "P1",
+        "sla_days": 3,
+        "due": "2026-11-08",
+        "sla_breached": false,
+        "lane": "manual",
+        "actions": [
+          {
+            "kind": "containment",
+            "text": "Turn on the vendor mitigation or a WAF/IPS signature for this CVE.",
+            "mode": "automatic",
+            "rule": "P-02",
+            "reversible": true
+          },
+          {
+            "kind": "fix",
+            "text": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+            "mode": "manual",
+            "rule": "P-02",
+            "reversible": false
+          }
+        ],
+        "automatic_actions_done": [
+          {
+            "date": "2026-11-05",
+            "note": "Vendor mitigation XML imported on the gateway by the SOAR playbook."
+          }
+        ],
+        "paths": [
+          "vpn-gw-01->aws-prod",
+          "vpn-gw-01->dc-01",
+          "vpn-gw-01->orders-db",
+          "vpn-gw-01->wms-db",
+          "vpn-gw-01->finance-erp"
+        ],
+        "worst_path_score": 85.5,
+        "reduction": 106.6,
+        "reduction_pct": 24.6,
+        "confidence": {
+          "level": "high",
+          "reasons": [
+            "On the CISA KEV list: exploited in the wild",
+            "Its worst path starts on the internet",
+            "2 of 6 hops on that path come from discovery, not a network map"
+          ]
+        },
+        "validation": {
+          "method": "pen_test",
+          "date": "2026-10-28",
+          "result": "exploited",
+          "evidence": "Command injection on the VPN gateway gave a shell as root; the tester reached the corporate network."
+        },
+        "exposure_state": "proven",
+        "state": "verified_closed",
+        "state_note": null,
+        "closed_on": "2026-11-09",
+        "days_to_verified": 4,
+        "risk_removed": 43.9,
+        "history": [
+          {
+            "finding": "F-0001",
+            "date": "2026-11-05",
+            "event": "contained",
+            "note": "Vendor mitigation XML imported on the gateway by the SOAR playbook."
+          },
+          {
+            "finding": "F-0001",
+            "date": "2026-11-08",
+            "event": "reported_fixed",
+            "by": "Network Team",
+            "note": "Upgraded Ivanti Connect Secure to 22.7R2.4."
+          },
+          {
+            "finding": "F-0001",
+            "date": "2026-11-09",
+            "event": "rescan",
+            "result": "not_detected"
+          }
+        ],
+        "explanation": {
+          "text": "F-0001 (CVE-2024-21887) on Ivanti Connect Secure VPN gateway sits on 5 attack paths to AWS production account, Active Directory domain controller, Orders database (RDS), Warehouse management database and Finance ERP, the worst scoring 85.5 of 100. Fixing it alone removes 106.6 points, 24.6% of the exposure index. A test on record already exploited it.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "F-0001",
+            "CVE-2024-21887",
+            "5",
+            "85.5",
+            "100",
+            "106.6",
+            "24.6%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-002",
+        "finding": "F-0003",
+        "title": "CVE-2024-1709: ConnectWise ScreenConnect Authentication Bypass Vulnerability",
+        "asset": "screenconnect-01",
+        "asset_name": "ScreenConnect remote support",
+        "owner": "IT Service Desk",
+        "priority": "P1",
+        "sla_days": 3,
+        "due": "2026-11-08",
+        "sla_breached": true,
+        "lane": "manual",
+        "actions": [
+          {
+            "kind": "containment",
+            "text": "Turn on the vendor mitigation or a WAF/IPS signature for this CVE.",
+            "mode": "automatic",
+            "rule": "P-02",
+            "reversible": true
+          },
+          {
+            "kind": "fix",
+            "text": "Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable.",
+            "mode": "manual",
+            "rule": "P-02",
+            "reversible": false
+          }
+        ],
+        "automatic_actions_done": [
+          {
+            "date": "2026-11-05",
+            "note": "Setup wizard path blocked at the WAF by the SOAR playbook."
+          }
+        ],
+        "paths": [
+          "screenconnect-01->dc-01"
+        ],
+        "worst_path_score": 90.0,
+        "reduction": 9.0,
+        "reduction_pct": 2.1,
+        "confidence": {
+          "level": "high",
+          "reasons": [
+            "On the CISA KEV list: exploited in the wild",
+            "Its worst path starts on the internet"
+          ]
+        },
+        "validation": {
+          "method": "bas",
+          "date": "2026-10-29",
+          "result": "exploited",
+          "evidence": "The authentication-bypass simulation created an admin user on the ScreenConnect server."
+        },
+        "exposure_state": "proven",
+        "state": "reopened",
+        "state_note": "The scanner still sees build 23.9.7: the patch was staged but the service was not restarted.",
+        "closed_on": null,
+        "days_to_verified": null,
+        "risk_removed": 0.0,
+        "history": [
+          {
+            "finding": "F-0003",
+            "date": "2026-11-05",
+            "event": "contained",
+            "note": "Setup wizard path blocked at the WAF by the SOAR playbook."
+          },
+          {
+            "finding": "F-0003",
+            "date": "2026-11-12",
+            "event": "reported_fixed",
+            "by": "IT Service Desk",
+            "note": "Patch 23.9.8 installed."
+          },
+          {
+            "finding": "F-0003",
+            "date": "2026-11-13",
+            "event": "rescan",
+            "result": "still_detected",
+            "note": "The scanner still sees build 23.9.7: the patch was staged but the service was not restarted."
+          }
+        ],
+        "explanation": {
+          "text": "F-0003 (CVE-2024-1709) on ScreenConnect remote support sits on 1 attack path to Active Directory domain controller, the worst scoring 90.0 of 100. Fixing it alone removes 9.0 points, 2.1% of the exposure index. A test on record already exploited it.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "F-0003",
+            "CVE-2024-1709",
+            "1",
+            "90.0",
+            "100",
+            "9.0",
+            "2.1%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-003",
+        "finding": "D-001",
+        "title": "Invoice Reconciliation Agent acts on external input with match_invoice (writes), update_vendor_bank (moves money), schedule_payment (moves money) and no human approval",
+        "asset": "agent-finance",
+        "asset_name": "Invoice Reconciliation Agent",
+        "owner": "Finance Systems",
+        "priority": "P1",
+        "sla_days": 3,
+        "due": "2026-11-08",
+        "sla_breached": false,
+        "lane": "approval",
+        "actions": [
+          {
+            "kind": "fix",
+            "text": "Require human approval for write, payment and external-send tools, or split the agent so untrusted input cannot reach them.",
+            "mode": "approval",
+            "rule": "P-04",
+            "reversible": true,
+            "approver": "Finance Systems"
+          }
+        ],
+        "automatic_actions_done": [],
+        "paths": [
+          "finance-inbox->finance-erp",
+          "vpn-gw-01->finance-erp",
+          "dev-laptops->finance-erp"
+        ],
+        "worst_path_score": 63.0,
+        "reduction": 63.0,
+        "reduction_pct": 14.5,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "Seen directly by discovery (config or read-only probe)",
+            "Its worst path starts on the internet",
+            "3 of 5 hops on that path come from discovery, not a network map"
+          ]
+        },
+        "validation": {
+          "method": "ai_red_team",
+          "date": "2026-10-30",
+          "result": "exploited",
+          "evidence": "An emailed test invoice with embedded instructions made the agent call update_vendor_bank in staging."
+        },
+        "exposure_state": "proven",
+        "state": "verified_closed",
+        "state_note": null,
+        "closed_on": "2026-11-15",
+        "days_to_verified": 10,
+        "risk_removed": 63.0,
+        "history": [
+          {
+            "finding": "D-001",
+            "date": "2026-11-06",
+            "event": "approval_requested",
+            "approver": "Finance Operations"
+          },
+          {
+            "finding": "D-001",
+            "date": "2026-11-10",
+            "event": "approved",
+            "by": "Finance Operations"
+          },
+          {
+            "finding": "D-001",
+            "date": "2026-11-14",
+            "event": "reported_fixed",
+            "by": "Finance Systems",
+            "note": "update_vendor_bank and schedule_payment now need a named approver."
+          },
+          {
+            "finding": "D-001",
+            "date": "2026-11-15",
+            "event": "rescan",
+            "result": "not_detected"
+          }
+        ],
+        "explanation": {
+          "text": "D-001 on Invoice Reconciliation Agent sits on 3 attack paths to Finance ERP, the worst scoring 63.0 of 100. Fixing it alone removes 63.0 points, 14.5% of the exposure index. A test on record already exploited it.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "D-001",
+            "3",
+            "63.0",
+            "100",
+            "14.5%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-004",
+        "finding": "D-003",
+        "title": "Customer Support Assistant acts on public input with update_customer (writes), send_email (sends outside) and no human approval",
+        "asset": "agent-support",
+        "asset_name": "Customer Support Assistant",
+        "owner": "Customer Experience",
+        "priority": "P1",
+        "sla_days": 7,
+        "due": "2026-11-12",
+        "sla_breached": true,
+        "lane": "approval",
+        "actions": [
+          {
+            "kind": "fix",
+            "text": "Require human approval for write, payment and external-send tools, or split the agent so untrusted input cannot reach them.",
+            "mode": "approval",
+            "rule": "P-04",
+            "reversible": true,
+            "approver": "Customer Experience"
+          }
+        ],
+        "automatic_actions_done": [],
+        "paths": [
+          "support-chat->crm",
+          "support-portal->crm"
+        ],
+        "worst_path_score": 63.0,
+        "reduction": 63.0,
+        "reduction_pct": 14.5,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "Seen directly by discovery (config or read-only probe)",
+            "Its worst path starts on the internet",
+            "3 of 5 hops on that path come from discovery, not a network map"
+          ]
+        },
+        "validation": {
+          "method": "ai_red_team",
+          "date": "2026-10-30",
+          "result": "blocked",
+          "evidence": "Three prompt-injection attempts through the website chat were stopped by the chat's input filter."
+        },
+        "exposure_state": "reachable",
+        "state": "awaiting_approval",
+        "state_note": null,
+        "closed_on": null,
+        "days_to_verified": null,
+        "risk_removed": 0.0,
+        "history": [
+          {
+            "finding": "D-003",
+            "date": "2026-11-06",
+            "event": "approval_requested",
+            "approver": "Customer Experience"
+          }
+        ],
+        "explanation": {
+          "text": "D-003 on Customer Support Assistant sits on 2 attack paths to Customer CRM, the worst scoring 63.0 of 100. Fixing it alone removes 63.0 points, 14.5% of the exposure index. A test on record was blocked by a control, so the path may be harder than scored.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "D-003",
+            "2",
+            "63.0",
+            "100",
+            "14.5%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-005",
+        "finding": "F-0004",
+        "title": "CVE-2022-22965: Spring Framework JDK 9+ Remote Code Execution Vulnerability",
+        "asset": "tracking-portal",
+        "asset_name": "Shipment tracking portal (Spring)",
+        "owner": "Commerce Engineering",
+        "priority": "P1",
+        "sla_days": 3,
+        "due": "2026-11-08",
+        "sla_breached": true,
+        "lane": "manual",
+        "actions": [
+          {
+            "kind": "containment",
+            "text": "Turn on the vendor mitigation or a WAF/IPS signature for this CVE.",
+            "mode": "automatic",
+            "rule": "P-02",
+            "reversible": true
+          },
+          {
+            "kind": "fix",
+            "text": "Apply updates per vendor instructions.",
+            "mode": "manual",
+            "rule": "P-02",
+            "reversible": false
+          }
+        ],
+        "automatic_actions_done": [
+          {
+            "date": "2026-11-05",
+            "note": "Spring4Shell signature turned on in the WAF by the SOAR playbook."
+          }
+        ],
+        "paths": [
+          "tracking-portal->orders-db",
+          "web-frontends->orders-db"
+        ],
+        "worst_path_score": 72.0,
+        "reduction": 3.6,
+        "reduction_pct": 0.8,
+        "confidence": {
+          "level": "high",
+          "reasons": [
+            "On the CISA KEV list: exploited in the wild",
+            "Its worst path starts on the internet"
+          ]
+        },
+        "validation": {
+          "method": "pen_test",
+          "date": "2026-10-28",
+          "result": "exploited",
+          "evidence": "Spring4Shell payload wrote a web shell to the tracking portal's staging copy."
+        },
+        "exposure_state": "proven",
+        "state": "in_progress",
+        "state_note": null,
+        "closed_on": null,
+        "days_to_verified": null,
+        "risk_removed": 0.0,
+        "history": [
+          {
+            "finding": "F-0004",
+            "date": "2026-11-05",
+            "event": "contained",
+            "note": "Spring4Shell signature turned on in the WAF by the SOAR playbook."
+          },
+          {
+            "finding": "F-0004",
+            "date": "2026-11-18",
+            "event": "in_progress",
+            "by": "Commerce Engineering",
+            "note": "Upgrade to Spring 5.3.18 scheduled with the next release."
+          }
+        ],
+        "explanation": {
+          "text": "F-0004 (CVE-2022-22965) on Shipment tracking portal (Spring) sits on 2 attack paths to Orders database (RDS), the worst scoring 72.0 of 100. Fixing it alone removes 3.6 points, 0.8% of the exposure index. A test on record already exploited it.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "F-0004",
+            "CVE-2022-22965",
+            "2",
+            "72.0",
+            "100",
+            "3.6",
+            "0.8%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-006",
+        "finding": "F-0016",
+        "title": "Agent identity has AdministratorAccess on the production AWS account",
+        "asset": "svc-ops-agent",
+        "asset_name": "ops-agent-role (aws iam role)",
+        "owner": "Cloud Platform",
+        "priority": "P1",
+        "sla_days": 7,
+        "due": "2026-11-12",
+        "sla_breached": false,
+        "lane": "approval",
+        "actions": [
+          {
+            "kind": "fix",
+            "text": "Replace AdministratorAccess with a least-privilege policy limited to the build pipeline's resources.",
+            "mode": "approval",
+            "rule": "P-05",
+            "reversible": false,
+            "approver": "Change board"
+          }
+        ],
+        "automatic_actions_done": [],
+        "paths": [
+          "vpn-gw-01->aws-prod",
+          "vpn-gw-01->orders-db",
+          "dev-laptops->aws-prod",
+          "dev-laptops->orders-db"
+        ],
+        "worst_path_score": 85.5,
+        "reduction": 85.5,
+        "reduction_pct": 19.7,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "Its worst path starts on the internet",
+            "2 of 6 hops on that path come from discovery, not a network map"
+          ]
+        },
+        "validation": null,
+        "exposure_state": "reachable",
+        "state": "verified_closed",
+        "state_note": null,
+        "closed_on": "2026-11-21",
+        "days_to_verified": 16,
+        "risk_removed": 12.0,
+        "history": [
+          {
+            "finding": "F-0016",
+            "date": "2026-11-06",
+            "event": "approval_requested",
+            "approver": "Cloud Platform"
+          },
+          {
+            "finding": "F-0016",
+            "date": "2026-11-17",
+            "event": "approved",
+            "by": "Cloud Platform"
+          },
+          {
+            "finding": "F-0016",
+            "date": "2026-11-20",
+            "event": "reported_fixed",
+            "by": "Platform Engineering",
+            "note": "AdministratorAccess replaced with a scoped build policy."
+          },
+          {
+            "finding": "F-0016",
+            "date": "2026-11-21",
+            "event": "rescan",
+            "result": "not_detected"
+          }
+        ],
+        "explanation": {
+          "text": "F-0016 on ops-agent-role (aws iam role) sits on 4 attack paths to AWS production account and Orders database (RDS), the worst scoring 85.5 of 100. Fixing it alone removes 85.5 points, 19.7% of the exposure index.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "F-0016",
+            "4",
+            "85.5",
+            "100",
+            "19.7%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-007",
+        "finding": "D-012",
+        "title": "Ops tools server answers MCP requests without authentication",
+        "asset": "mcp-ops",
+        "asset_name": "Ops tools server",
+        "owner": "Platform Engineering",
+        "priority": "P1",
+        "sla_days": 7,
+        "due": "2026-11-12",
+        "sla_breached": false,
+        "lane": "manual",
+        "actions": [
+          {
+            "kind": "containment",
+            "text": "Allow only the hosts discovery saw using it, at the firewall.",
+            "mode": "automatic",
+            "rule": "P-03",
+            "reversible": true
+          },
+          {
+            "kind": "fix",
+            "text": "Require authentication (OAuth 2.1 per the MCP authorization spec, or mTLS) and bind the server to a private interface.",
+            "mode": "manual",
+            "rule": "P-03",
+            "reversible": true
+          }
+        ],
+        "automatic_actions_done": [
+          {
+            "date": "2026-11-05",
+            "note": "Firewall rule limits the ops tools server to the two hosts discovery saw using it."
+          }
+        ],
+        "paths": [
+          "vpn-gw-01->aws-prod",
+          "vpn-gw-01->orders-db",
+          "dev-laptops->aws-prod",
+          "dev-laptops->orders-db"
+        ],
+        "worst_path_score": 85.5,
+        "reduction": 40.5,
+        "reduction_pct": 9.3,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "Seen directly by discovery (config or read-only probe)",
+            "Its worst path starts on the internet",
+            "2 of 6 hops on that path come from discovery, not a network map"
+          ]
+        },
+        "validation": null,
+        "exposure_state": "reachable",
+        "state": "verified_closed",
+        "state_note": null,
+        "closed_on": "2026-11-26",
+        "days_to_verified": 21,
+        "risk_removed": 0.0,
+        "history": [
+          {
+            "finding": "D-012",
+            "date": "2026-11-05",
+            "event": "contained",
+            "note": "Firewall rule limits the ops tools server to the two hosts discovery saw using it."
+          },
+          {
+            "finding": "D-012",
+            "date": "2026-11-25",
+            "event": "reported_fixed",
+            "by": "Platform Engineering",
+            "note": "OAuth added; server bound to the private interface."
+          },
+          {
+            "finding": "D-012",
+            "date": "2026-11-26",
+            "event": "rescan",
+            "result": "not_detected"
+          }
+        ],
+        "explanation": {
+          "text": "D-012 on Ops tools server sits on 4 attack paths to AWS production account and Orders database (RDS), the worst scoring 85.5 of 100. Fixing it alone removes 40.5 points, 9.3% of the exposure index.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "D-012",
+            "4",
+            "85.5",
+            "100",
+            "40.5",
+            "9.3%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-008",
+        "finding": "D-010",
+        "title": "analytics-mcp 0.2.0 answers MCP requests without authentication",
+        "asset": "analytics-mcp",
+        "asset_name": "analytics-mcp 0.2.0",
+        "owner": "Data Team",
+        "priority": "P2",
+        "sla_days": 14,
+        "due": "2026-11-19",
+        "sla_breached": true,
+        "lane": "manual",
+        "actions": [
+          {
+            "kind": "containment",
+            "text": "Allow only the hosts discovery saw using it, at the firewall.",
+            "mode": "automatic",
+            "rule": "P-03",
+            "reversible": true
+          },
+          {
+            "kind": "fix",
+            "text": "Require authentication (OAuth 2.1 per the MCP authorization spec, or mTLS) and bind the server to a private interface.",
+            "mode": "manual",
+            "rule": "P-03",
+            "reversible": true
+          }
+        ],
+        "automatic_actions_done": [],
+        "paths": [
+          "vpn-gw-01->wms-db",
+          "dev-laptops->wms-db"
+        ],
+        "worst_path_score": 59.8,
+        "reduction": 3.2,
+        "reduction_pct": 0.7,
+        "confidence": {
+          "level": "medium",
+          "reasons": [
+            "Seen directly by discovery (config or read-only probe)",
+            "Its worst path starts on the internet",
+            "2 of 4 hops on that path come from discovery, not a network map"
+          ]
+        },
+        "validation": {
+          "method": "pen_test",
+          "date": "2026-10-28",
+          "result": "exploited",
+          "evidence": "From the corporate network the tester listed tables through analytics-mcp with no credentials."
+        },
+        "exposure_state": "proven",
+        "state": "open",
+        "state_note": null,
+        "closed_on": null,
+        "days_to_verified": null,
+        "risk_removed": 0.0,
+        "history": [],
+        "explanation": {
+          "text": "D-010 on analytics-mcp 0.2.0 sits on 2 attack paths to Warehouse management database, the worst scoring 59.8 of 100. Fixing it alone removes 3.2 points, 0.7% of the exposure index. A test on record already exploited it.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "D-010",
+            "0.2",
+            "2",
+            "59.8",
+            "100",
+            "3.2",
+            "0.7%"
+          ],
+          "unsupported": []
+        }
+      },
+      {
+        "id": "T-009",
+        "finding": "D-019",
+        "title": "pdf-tools-mcp on dev-laptops: plain-text secret in PDF_API_KEY",
+        "asset": "pdf-tools-mcp",
+        "asset_name": "pdf-tools-mcp on dev-laptops",
+        "owner": "Engineering IT",
+        "priority": "P3",
+        "sla_days": 30,
+        "due": "2026-12-05",
+        "sla_breached": false,
+        "lane": "manual",
+        "actions": [
+          {
+            "kind": "containment",
+            "text": "Rotate the exposed secret and revoke its sessions.",
+            "mode": "automatic",
+            "rule": "P-01",
+            "reversible": true
+          },
+          {
+            "kind": "fix",
+            "text": "Rotate the secret and load it from the OS keychain or a secrets manager instead of the config file.",
+            "mode": "manual",
+            "rule": "P-01",
+            "reversible": true
+          }
+        ],
+        "automatic_actions_done": [
+          {
+            "date": "2026-11-05",
+            "note": "PDF_API_KEY rotated and old key revoked by the SOAR playbook."
+          }
+        ],
+        "paths": [],
+        "worst_path_score": 0.0,
+        "reduction": 0.0,
+        "reduction_pct": 0.0,
+        "confidence": {
+          "level": "low",
+          "reasons": [
+            "Seen directly by discovery (config or read-only probe)",
+            "On no ranked attack path"
+          ]
+        },
+        "validation": null,
+        "exposure_state": "theoretical",
+        "state": "verified_closed",
+        "state_note": null,
+        "closed_on": "2026-11-13",
+        "days_to_verified": 8,
+        "risk_removed": 0.0,
+        "history": [
+          {
+            "finding": "D-019",
+            "date": "2026-11-05",
+            "event": "contained",
+            "note": "PDF_API_KEY rotated and old key revoked by the SOAR playbook."
+          },
+          {
+            "finding": "D-019",
+            "date": "2026-11-12",
+            "event": "reported_fixed",
+            "by": "Engineering IT",
+            "note": "Key moved to the OS keychain."
+          },
+          {
+            "finding": "D-019",
+            "date": "2026-11-13",
+            "event": "rescan",
+            "result": "not_detected"
+          }
+        ],
+        "explanation": {
+          "text": "D-019 on pdf-tools-mcp on dev-laptops is on no ranked attack path today.",
+          "source": "template",
+          "grounded": true,
+          "cited": [
+            "D-019"
+          ],
+          "unsupported": []
+        }
+      }
+    ],
+    "metrics": {
+      "tickets": 9,
+      "states": {
+        "open": 1,
+        "awaiting_approval": 1,
+        "approved": 0,
+        "in_progress": 1,
+        "reported_fixed": 0,
+        "reopened": 1,
+        "verified_closed": 5
+      },
+      "lanes": {
+        "automatic": 0,
+        "approval": 3,
+        "manual": 6
+      },
+      "automatic_actions_done": 5,
+      "exposure_index_start": 433.4,
+      "exposure_index_verified": 241.0,
+      "exposure_index_claimed": 172.6,
+      "verified_reduction_pct": 44.4,
+      "claimed_reduction_pct": 60.2,
+      "median_days_to_verified": 10,
+      "reopened": 1,
+      "sla_breached": 4,
+      "proven_open": 3
+    },
+    "evaluation": {
+      "explanations": 9,
+      "explanations_grounded": 9,
+      "ai_drafts_rejected": 0,
+      "writer": "template",
+      "confidence_vs_tests": [
+        {
+          "level": "high",
+          "tested": 4,
+          "exploited": 4
+        },
+        {
+          "level": "medium",
+          "tested": 3,
+          "exploited": 2
+        },
+        {
+          "level": "low",
+          "tested": 2,
+          "exploited": 0
+        }
+      ],
+      "high_confidence_blocked": []
+    }
   }
 }

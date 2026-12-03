@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ai-taint-path</title>
-<meta name="description" content="Finds the AI agents, MCP servers and knowledge bases a company runs, then ranks the attack paths that lead through them to its crown jewels. Live demo, code, PRD and GTM brief.">
+<meta name="description" content="Exposure management from discovery to verified fix: finds the AI agents, MCP servers and knowledge bases a company runs, ranks the attack paths to its crown jewels, and tracks each fix until a rescan confirms it. Live demo, code, PRD and GTM brief.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="ai-taint-path: attack paths that run through AI agents">
 <meta property="og:description" content="A working demo on a fictional company with real CVEs: 7 of the top 10 attack paths run through AI, and 5 fixes cut exposure by 78.7%. Guided tour, code, PRD and GTM brief.">
@@ -155,11 +155,12 @@ footer{font-size:.875rem;color:var(--muted)}
 <main>
 
 <section class="hero">
-  <p class="label">Open-source exposure management for the AI attack surface</p>
-  <h1>Rank the attack paths that run through AI agents.</h1>
+  <p class="label">Open-source exposure management, from discovery to verified fix</p>
+  <h1>Find the attack paths that matter, fix them, and prove it.</h1>
   <p class="lede">ai-taint-path finds the AI agents, MCP servers and knowledge bases a company runs, including the ones
   in no inventory. It joins them with scanner and identity data, ranks every route to a crown-jewel system, and says
-  which fixes to make first.</p>
+  which fixes to make first. Then it routes each fix to the right person or playbook and closes it only when a rescan
+  shows the risk is gone.</p>
   <div class="cta">
     <a class="btn primary" href="demo.html#tour">Take the guided tour</a>
     <a class="btn" href="demo.html">Open the demo</a>
@@ -216,6 +217,18 @@ footer{font-size:.875rem;color:var(--muted)}
   </dl>
 </section>
 
+<section class="found" aria-labelledby="loop-h">
+  <h2 id="loop-h">Three weeks later: claimed versus verified</h2>
+  <p class="note">The sample company's owners worked the tickets. Their updates and the rescans are recorded in the
+  sample data, so the numbers below are computed, not typed in.</p>
+  <dl class="stats">
+    <div><dt>241.0 <span>verified</span></dt><dd>Exposure index after the fixes a rescan confirmed, −44.4%. Owners' reports alone would claim 172.6.</dd></div>
+    <div><dt>5 <span>of 9</span></dt><dd>Tickets verified closed. 1 reopened because the rescan still saw the flaw.</dd></div>
+    <div><dt>5 <span>automatic</span></dt><dd>Containment actions ran on their own, all reversible. 3 fixes needed a named approver.</dd></div>
+    <div><dt>9 <span>of 9</span></dt><dd>Ticket explanations passed the grounding check: every ID and number they cite is in the evidence.</dd></div>
+  </dl>
+</section>
+
 <figure class="shot">
   <a href="demo.html"><img src="assets/dashboard.png" width="1200" height="1127" loading="lazy"
   alt="The dashboard's Overview: 6 of 6 crown jewels reachable, 1 fix closes 5 paths, 8 shadow AI components, the exposure index, the ten top paths and a map from entry points to crown jewels with AI components in violet"></a>
@@ -236,7 +249,13 @@ footer{font-size:.875rem;color:var(--muted)}
     the ATT&amp;CK, ATLAS and OWASP entries each hop maps to.</p></li>
     <li><h3>Fix</h3>
     <p>The fix plan re-scores every path after each fix, so the list is ordered by exposure removed and not by severity.
-    Results come as a dashboard and as JSON with a published schema, ready for ticketing and SOAR.</p></li>
+    Each fix becomes a ticket with an owner, an SLA and its evidence. A fixed policy decides what runs on its own
+    (reversible containment such as a WAF signature or a rotated secret), what needs a named approver, and what the
+    owner does.</p></li>
+    <li><h3>Verify</h3>
+    <p>An owner's "done" triggers a rescan, not a closed ticket. Paths are re-scored with only the confirmed fixes, so
+    the exposure index shows risk that actually went down, next to what was claimed. Results come as a dashboard and as
+    JSON with a published schema, ready for ticketing and SOAR.</p></li>
   </ol>
   <p class="note">Discovery only asks a server to describe itself. It never calls a tool, never writes, never stores a
   secret value, and never contacts a host outside the scope list.</p>
@@ -246,11 +265,11 @@ footer{font-size:.875rem;color:var(--muted)}
   <h2 id="open-h">What is in the project</h2>
   <ul class="items">
     <li><h3>Live demo</h3>
-    <p>The dashboard for the sample company, as one self-contained page. A guided tour walks through it in 16 steps,
-    from the headline numbers to a single attack path and the fix plan.</p>
+    <p>The dashboard for the sample company, as one self-contained page. A guided tour walks through it in 20 steps,
+    from the headline numbers to a single attack path, the fix plan and the remediation loop.</p>
     <span class="links"><a href="demo.html#tour">Take the guided tour</a><a href="demo.html">Open the demo</a></span></li>
     <li><h3>Code</h3>
-    <p>Python with no runtime dependencies, more than 130 automated tests and an MIT licence. The README covers the
+    <p>Python with no runtime dependencies, more than 150 automated tests and an MIT licence. The README covers the
     scoring model, the safety rules and the sample data.</p>
     <span class="links"><a href="https://github.com/yaronimac/ai-taint-path">View the code on GitHub</a></span></li>
     <li><h3>PRD and GTM brief</h3>
@@ -269,13 +288,19 @@ footer{font-size:.875rem;color:var(--muted)}
       <li>Prioritization engine with explainable scores, choke points and a re-scored fix plan</li>
       <li>JSON output with a versioned schema</li>
       <li>Dashboard with attack paths in technical detail, toxic combinations and an AI bill of materials</li>
+      <li>Remediation loop: tickets with owners and SLAs, an action policy for automatic, approved and manual steps, and
+      closure only on a clean rescan</li>
+      <li>Outcome metrics: exposure claimed versus verified, time to a verified fix, reopened tickets, SLA breaches</li>
+      <li>Grounded ticket explanations, from a template or Claude, and confidence checked against recorded tests</li>
       <li>Guided tour of the demo</li>
     </ul>
   </section>
   <section>
     <p class="label">Next</p>
     <ul>
-      <li>Analyst agent that explains the top risks, drafts remediation tickets and writes a one-page board brief</li>
+      <li>Connectors for real scanner exports (Tenable, Qualys, Defender) and an external attack surface feed</li>
+      <li>Ticket sync with Jira or ServiceNow, and retests triggered by a validation tool</li>
+      <li>A one-page board brief with the claimed-versus-verified trend</li>
       <li>REST API with an OpenAPI spec</li>
       <li>Signed webhook and an example SOAR playbook</li>
     </ul>

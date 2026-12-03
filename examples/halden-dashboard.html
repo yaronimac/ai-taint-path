@@ -242,6 +242,23 @@ th:last-child,td:last-child{padding-right:0}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.hl td{background:var(--sunken);font-weight:600}
 tr.hl td:first-child{padding-left:.7rem}
+.tid{color:var(--muted);font-weight:600}
+.state{display:inline-block;margin-left:.4rem;font-size:.75rem;font-weight:650;padding:1px 8px;border-radius:999px;border:1px solid var(--axis);vertical-align:2px;white-space:nowrap}
+.s-good{border-color:var(--good);color:var(--good)}
+.s-bad{border-color:var(--critical);color:var(--critical)}
+.s-wait{border-color:var(--warning)}
+.late{color:var(--critical)}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.8125rem}
+.acts .k,.conf .k{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;margin-right:.25rem}
+.mode{font-size:.75rem;font-weight:650;padding:1px 8px;border-radius:4px;background:var(--sunken);white-space:nowrap}
+.m-automatic{background:var(--violet-tint);color:var(--ink)}
+.m-approval{border:1px solid var(--warning)}
+.acts .rule{color:var(--muted);font-size:.75rem;margin-left:.25rem}
+.acts .done{color:var(--good);font-size:.75rem}
+.conf{font-size:.8125rem;display:grid;gap:2px}
+.explain{margin:0;padding:.5rem .9rem;border-left:3px solid var(--blue);background:var(--sunken);border-radius:0 6px 6px 0;font-size:.875rem;display:grid;gap:.3rem}
+.verdict{font-size:.8125rem;font-weight:600}
+.hist{margin:0;padding-left:1.1rem;font-size:.8125rem;color:var(--ink-2);display:grid;gap:2px}
 .yes{font-weight:650}
 .no{color:var(--muted)}
 .steps td:nth-child(3){min-width:18rem}
@@ -315,8 +332,8 @@ h1{font-size:1.75rem}.hb-row{grid-template-columns:minmax(0,1fr) 4.75rem;gap:.3r
 </symbol><symbol id="i-warn" viewBox="0 0 16 16"><path d="M8 2.25l6.25 11h-12.5zM8 6.5v3.25M8 11.75h.01"/>
 </symbol></svg>
 <header class="top"><p class="eyebrow">AI attack-path report</p><div class="title-row"><h1>Halden Logistics</h1><span class="pill">Fictional company</span></div>
-<p class="headline">16 attack paths reach 6 of 6 crown jewels. 7 of the top 10 run through AI agents, MCP servers or knowledge bases, and 4 of those are invisible to scanner data alone.</p><p class="meta"><span>Generated 5 Nov 2026, 00:00 UTC</span><span>ai-taint-path 0.2.0</span><span>AI discovery: deterministic, recorded probes (fixtures)</span><span>CISA KEV catalog 2026.10.30</span></p></header>
-<nav class="tabs" role="tablist" aria-label="Report views"><a role="tab" id="tab-overview" href="#overview" aria-controls="overview" aria-selected="true">Overview</a><a role="tab" id="tab-paths" href="#paths" aria-controls="paths" aria-selected="false">Attack paths <span class=count>16</span></a><a role="tab" id="tab-fixes" href="#fixes" aria-controls="fixes" aria-selected="false">Fix plan <span class=count>5</span></a><a role="tab" id="tab-ai" href="#ai" aria-controls="ai" aria-selected="false">AI inventory <span class=count>19</span></a></nav>
+<p class="headline">16 attack paths reach 6 of 6 crown jewels. 7 of the top 10 run through AI agents, MCP servers or knowledge bases, and 4 of those are invisible to scanner data alone.</p><p class="meta"><span>Generated 5 Nov 2026, 00:00 UTC</span><span>ai-taint-path 0.3.0</span><span>AI discovery: deterministic, recorded probes (fixtures)</span><span>CISA KEV catalog 2026.10.30</span></p></header>
+<nav class="tabs" role="tablist" aria-label="Report views"><a role="tab" id="tab-overview" href="#overview" aria-controls="overview" aria-selected="true">Overview</a><a role="tab" id="tab-paths" href="#paths" aria-controls="paths" aria-selected="false">Attack paths <span class=count>16</span></a><a role="tab" id="tab-fixes" href="#fixes" aria-controls="fixes" aria-selected="false">Fix plan <span class=count>5</span></a><a role="tab" id="tab-loop" href="#loop" aria-controls="loop" aria-selected="false">Remediation loop <span class=count>9</span></a><a role="tab" id="tab-ai" href="#ai" aria-controls="ai" aria-selected="false">AI inventory <span class=count>19</span></a></nav>
 <main><section id="overview" class="panel" role="tabpanel" aria-labelledby="tab-overview" tabindex="-1"><h2 class="vh">Overview</h2><div class="kpis"><div class="kpi"><span class="num">6 of 6 crown jewels</span><p class="kpi-label">reachable from an entry point</p><p class="kpi-note">2 of them only through AI, 2 more made worse by it</p></div>
 <div class="kpi"><span class="num">1 fix closes 5 paths</span><p class="kpi-label">Top choke point: Ivanti Connect Secure VPN gateway</p><p class="kpi-note">cuts 24.6% of the exposure index on its own</p></div>
 <div class="kpi"><span class="num">8 shadow AI components</span><p class="kpi-label">in no inventory, of 19 found</p><p class="kpi-note">9 toxic combinations, 7 critical flags</p></div>
@@ -2595,6 +2612,171 @@ Cuts 40.0 points (9.2%), index after: 92.4" tabindex="0"><div class="hb-label"><
 </div>
 </div>
 </section>
+<section id="loop" class="panel" role="tabpanel" aria-labelledby="tab-loop" tabindex="-1"><div class="sec-head"><h2>Remediation loop</h2><p class=lede>Each fix becomes a ticket with an owner, an SLA and the paths it cuts. A fixed policy decides what runs on its own, what needs a named approver and what the owner does. A ticket closes only when a rescan no longer sees the finding. Status as of 30 Nov 2026, 9 tickets opened 5 Nov.</p></div>
+<div class="stats"><div class="kpi"><span class="num">433.4 → 241.0</span><p class="kpi-label">Exposure index, verified (−44.4%)</p><p class="kpi-note">Owners report 172.6 (−60.2%); 68.4 points are not confirmed by a rescan yet</p></div>
+<div class="kpi"><span class="num">5 of 9</span><p class="kpi-label">tickets verified closed</p><p class="kpi-note">1 reopened by rescan, 1 awaiting approval, 2 open or in progress</p></div>
+<div class="kpi"><span class="num">10 days</span><p class="kpi-label">median time to a verified fix</p><p class="kpi-note">from ticket to a clean rescan</p></div>
+<div class="kpi"><span class="num">5 automatic</span><p class="kpi-label">containment actions run</p><p class="kpi-note">all reversible; 3 fixes need a named approver</p></div>
+<div class="kpi"><span class="num">4 overdue</span><p class="kpi-label">tickets past their SLA</p><p class="kpi-note">3 exposures a test already exploited still open</p></div>
+</div>
+<div class="card chart"><h3>Where the tickets are</h3><div class="hb" role="img" aria-label="Ticketed: 9, Contained automatically: 5, Fix reported by owner: 6, Verified by rescan: 5"><div class="hb-row"><div class="hb-label">Ticketed</div>
+<div class="hb-track"><span class="hb-fill ref" style="width:100.00%"></span></div>
+<div class="hb-val">9</div>
+</div>
+<div class="hb-row"><div class="hb-label">Contained automatically</div>
+<div class="hb-track"><span class="hb-fill" style="width:55.56%"></span></div>
+<div class="hb-val">5</div>
+</div>
+<div class="hb-row"><div class="hb-label">Fix reported by owner</div>
+<div class="hb-track"><span class="hb-fill" style="width:66.67%"></span></div>
+<div class="hb-val">6</div>
+</div>
+<div class="hb-row"><div class="hb-label">Verified by rescan</div>
+<div class="hb-track"><span class="hb-fill" style="width:55.56%"></span></div>
+<div class="hb-val">5</div>
+</div>
+</div>
+</div>
+<div class="card"><div class="chips" role="group" aria-label="Filter tickets by state" data-list="ticketlist"><button type="button" data-f="all" aria-pressed="true">All <span class="count">9</span></button>
+<button type="button" data-f="open" aria-pressed="false">Open <span class="count">1</span></button>
+<button type="button" data-f="awaiting_approval" aria-pressed="false">Awaiting approval <span class="count">1</span></button>
+<button type="button" data-f="in_progress" aria-pressed="false">In progress <span class="count">1</span></button>
+<button type="button" data-f="reopened" aria-pressed="false">Reopened by rescan <span class="count">1</span></button>
+<button type="button" data-f="verified_closed" aria-pressed="false">Verified closed <span class="count">5</span></button>
+</div>
+<ol class="fixes" id="ticketlist"><li class="fix ticket" data-tags="verified_closed manual"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-001</span> Ivanti Connect Secure VPN gateway <span class="state s-good">Verified closed</span></p><p class="fix-what"><span class="fid" data-tip="CVE-2024-21887: Ivanti Connect Secure and Policy Secure Command Injection Vulnerability"><span class="mono">CVE-2024-21887</span><span class="rule">F-0001</span></span> Ivanti Connect Secure and Policy Secure Command Injection Vulnerability</p><p class="facts"><span><strong>P1</strong></span><span>SLA 3 days, due 8 Nov</span><span>Owner: Network Team</span><span>5 paths, worst 85.5</span></p><blockquote class="explain">F-0001 (CVE-2024-21887) on Ivanti Connect Secure VPN gateway sits on 5 attack paths to AWS production account, Active Directory domain controller, Orders database (RDS), Warehouse management database and Finance ERP, the worst scoring 85.5 of 100. Fixing it alone removes 106.6 points, 24.6% of the exposure index. A test on record already exploited it.<span class="sub">Grounded: every ID and number it cites (F-0001, CVE-2024-21887, 5, 85.5, 100, 106.6, 24.6%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-automatic">Automatic</span> <span class="k">Containment</span> Turn on the vendor mitigation or a WAF/IPS signature for this CVE. <span class="rule mono" data-tip="P-02: A CVE on the CISA KEV list sits on an internet-facing asset. Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches. Why: Exploitation is already happening in the wild; a signature can be switched off if it breaks something.">P-02</span> <span class="done">✓ done 5 Nov: Vendor mitigation XML imported on the gateway by the SOAR playbook.</span></li>
+<li><span class="mode m-manual">Owner fixes</span> <span class="k">Fix</span> Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable. <span class="rule mono" data-tip="P-02: A CVE on the CISA KEV list sits on an internet-facing asset. Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches. Why: Exploitation is already happening in the wild; a signature can be switched off if it breaks something.">P-02 · hard to undo</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-high"><i aria-hidden="true"></i>High</span><span class="sub">On the CISA KEV list: exploited in the wild; Its worst path starts on the internet; 2 of 6 hops on that path come from discovery, not a network map</span></div>
+<div class="conf"><span class="k">Tested</span> <strong>Pen test, 28 Oct: Exploited</strong><span class="sub">Command injection on the VPN gateway gave a shell as root; the tester reached the corporate network.</span></div>
+<p class="verdict">Verified closed 9 Nov, 4 days after the ticket opened: the rescan no longer sees it, and it removed 43.9 points of exposure on top of the other verified fixes.</p><details><summary>History (3 events)</summary><ul class="hist"><li><span class="mono">2026-11-05</span> contained · Vendor mitigation XML imported on the gateway by the SOAR playbook.</li>
+<li><span class="mono">2026-11-08</span> reported fixed (Network Team) · Upgraded Ivanti Connect Secure to 22.7R2.4.</li>
+<li><span class="mono">2026-11-09</span> rescan: not_detected</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="reopened manual"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-002</span> ScreenConnect remote support <span class="state s-bad">Reopened by rescan</span></p><p class="fix-what"><span class="fid" data-tip="CVE-2024-1709: ConnectWise ScreenConnect Authentication Bypass Vulnerability"><span class="mono">CVE-2024-1709</span><span class="rule">F-0003</span></span> ConnectWise ScreenConnect Authentication Bypass Vulnerability</p><p class="facts"><span><strong>P1</strong></span><span>SLA 3 days, due 8 Nov <strong class=late>overdue</strong></span><span>Owner: IT Service Desk</span><span>1 path, worst 90.0</span></p><blockquote class="explain">F-0003 (CVE-2024-1709) on ScreenConnect remote support sits on 1 attack path to Active Directory domain controller, the worst scoring 90.0 of 100. Fixing it alone removes 9.0 points, 2.1% of the exposure index. A test on record already exploited it.<span class="sub">Grounded: every ID and number it cites (F-0003, CVE-2024-1709, 1, 90.0, 100, 9.0, 2.1%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-automatic">Automatic</span> <span class="k">Containment</span> Turn on the vendor mitigation or a WAF/IPS signature for this CVE. <span class="rule mono" data-tip="P-02: A CVE on the CISA KEV list sits on an internet-facing asset. Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches. Why: Exploitation is already happening in the wild; a signature can be switched off if it breaks something.">P-02</span> <span class="done">✓ done 5 Nov: Setup wizard path blocked at the WAF by the SOAR playbook.</span></li>
+<li><span class="mode m-manual">Owner fixes</span> <span class="k">Fix</span> Apply mitigations per vendor instructions or discontinue use of the product if mitigations are unavailable. <span class="rule mono" data-tip="P-02: A CVE on the CISA KEV list sits on an internet-facing asset. Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches. Why: Exploitation is already happening in the wild; a signature can be switched off if it breaks something.">P-02 · hard to undo</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-high"><i aria-hidden="true"></i>High</span><span class="sub">On the CISA KEV list: exploited in the wild; Its worst path starts on the internet</span></div>
+<div class="conf"><span class="k">Tested</span> <strong>BAS, 29 Oct: Exploited</strong><span class="sub">The authentication-bypass simulation created an admin user on the ScreenConnect server.</span></div>
+<p class="verdict">The owner reported it fixed, but the rescan still sees it: The scanner still sees build 23.9.7: the patch was staged but the service was not restarted.</p><details><summary>History (3 events)</summary><ul class="hist"><li><span class="mono">2026-11-05</span> contained · Setup wizard path blocked at the WAF by the SOAR playbook.</li>
+<li><span class="mono">2026-11-12</span> reported fixed (IT Service Desk) · Patch 23.9.8 installed.</li>
+<li><span class="mono">2026-11-13</span> rescan: still_detected · The scanner still sees build 23.9.7: the patch was staged but the service was not restarted.</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="verified_closed approval"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-003</span> Invoice Reconciliation Agent <span class="state s-good">Verified closed</span></p><p class="fix-what"><span class="fid" data-tip="Invoice Reconciliation Agent acts on external input with match_invoice (writes), update_vendor_bank (moves money), schedule_payment (moves money) and no human approval"><span class="mono">D-001</span><span class="rule">rule AI-AGT-001</span></span> Invoice Reconciliation Agent acts on external input with match_invoice (writes), update_vendor_bank (moves money), schedule_payment (moves money) and no human approval</p><p class="facts"><span><strong>P1</strong></span><span>SLA 3 days, due 8 Nov</span><span>Owner: Finance Systems</span><span>3 paths, worst 63.0</span></p><blockquote class="explain">D-001 on Invoice Reconciliation Agent sits on 3 attack paths to Finance ERP, the worst scoring 63.0 of 100. Fixing it alone removes 63.0 points, 14.5% of the exposure index. A test on record already exploited it.<span class="sub">Grounded: every ID and number it cites (D-001, 3, 63.0, 100, 14.5%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-approval">Needs approval: Finance Systems</span> <span class="k">Fix</span> Require human approval for write, payment and external-send tools, or split the agent so untrusted input cannot reach them. <span class="rule mono" data-tip="P-04: An AI agent can act on outside input with no human approval. The agent&#x27;s business owner approves the change before it is made. Why: Adding an approval step changes a business workflow; security should not change it alone.">P-04</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-medium"><i aria-hidden="true"></i>Medium</span><span class="sub">Seen directly by discovery (config or read-only probe); Its worst path starts on the internet; 3 of 5 hops on that path come from discovery, not a network map</span></div>
+<div class="conf"><span class="k">Tested</span> <strong>AI red team, 30 Oct: Exploited</strong><span class="sub">An emailed test invoice with embedded instructions made the agent call update_vendor_bank in staging.</span></div>
+<p class="verdict">Verified closed 15 Nov, 10 days after the ticket opened: the rescan no longer sees it, and it removed 63.0 points of exposure on top of the other verified fixes.</p><details><summary>History (4 events)</summary><ul class="hist"><li><span class="mono">2026-11-06</span> approval requested</li>
+<li><span class="mono">2026-11-10</span> approved (Finance Operations)</li>
+<li><span class="mono">2026-11-14</span> reported fixed (Finance Systems) · update_vendor_bank and schedule_payment now need a named approver.</li>
+<li><span class="mono">2026-11-15</span> rescan: not_detected</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="awaiting_approval approval"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-004</span> Customer Support Assistant <span class="state s-wait">Awaiting approval</span></p><p class="fix-what"><span class="fid" data-tip="Customer Support Assistant acts on public input with update_customer (writes), send_email (sends outside) and no human approval"><span class="mono">D-003</span><span class="rule">rule AI-AGT-001</span></span> Customer Support Assistant acts on public input with update_customer (writes), send_email (sends outside) and no human approval</p><p class="facts"><span><strong>P1</strong></span><span>SLA 7 days, due 12 Nov <strong class=late>overdue</strong></span><span>Owner: Customer Experience</span><span>2 paths, worst 63.0</span></p><blockquote class="explain">D-003 on Customer Support Assistant sits on 2 attack paths to Customer CRM, the worst scoring 63.0 of 100. Fixing it alone removes 63.0 points, 14.5% of the exposure index. A test on record was blocked by a control, so the path may be harder than scored.<span class="sub">Grounded: every ID and number it cites (D-003, 2, 63.0, 100, 14.5%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-approval">Needs approval: Customer Experience</span> <span class="k">Fix</span> Require human approval for write, payment and external-send tools, or split the agent so untrusted input cannot reach them. <span class="rule mono" data-tip="P-04: An AI agent can act on outside input with no human approval. The agent&#x27;s business owner approves the change before it is made. Why: Adding an approval step changes a business workflow; security should not change it alone.">P-04</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-medium"><i aria-hidden="true"></i>Medium</span><span class="sub">Seen directly by discovery (config or read-only probe); Its worst path starts on the internet; 3 of 5 hops on that path come from discovery, not a network map</span></div>
+<div class="conf"><span class="k">Tested</span> <strong>AI red team, 30 Oct: Blocked by a control</strong><span class="sub">Three prompt-injection attempts through the website chat were stopped by the chat&#x27;s input filter.</span></div>
+<p class="verdict">Not fixed yet. It closes only when a rescan no longer detects it.</p><details><summary>History (1 events)</summary><ul class="hist"><li><span class="mono">2026-11-06</span> approval requested</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="in_progress manual"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-005</span> Shipment tracking portal <span class="state s-open">In progress</span></p><p class="fix-what"><span class="fid" data-tip="CVE-2022-22965: Spring Framework JDK 9+ Remote Code Execution Vulnerability"><span class="mono">CVE-2022-22965</span><span class="rule">F-0004</span></span> Spring Framework JDK 9+ Remote Code Execution Vulnerability</p><p class="facts"><span><strong>P1</strong></span><span>SLA 3 days, due 8 Nov <strong class=late>overdue</strong></span><span>Owner: Commerce Engineering</span><span>2 paths, worst 72.0</span></p><blockquote class="explain">F-0004 (CVE-2022-22965) on Shipment tracking portal (Spring) sits on 2 attack paths to Orders database (RDS), the worst scoring 72.0 of 100. Fixing it alone removes 3.6 points, 0.8% of the exposure index. A test on record already exploited it.<span class="sub">Grounded: every ID and number it cites (F-0004, CVE-2022-22965, 2, 72.0, 100, 3.6, 0.8%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-automatic">Automatic</span> <span class="k">Containment</span> Turn on the vendor mitigation or a WAF/IPS signature for this CVE. <span class="rule mono" data-tip="P-02: A CVE on the CISA KEV list sits on an internet-facing asset. Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches. Why: Exploitation is already happening in the wild; a signature can be switched off if it breaks something.">P-02</span> <span class="done">✓ done 5 Nov: Spring4Shell signature turned on in the WAF by the SOAR playbook.</span></li>
+<li><span class="mode m-manual">Owner fixes</span> <span class="k">Fix</span> Apply updates per vendor instructions. <span class="rule mono" data-tip="P-02: A CVE on the CISA KEV list sits on an internet-facing asset. Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches. Why: Exploitation is already happening in the wild; a signature can be switched off if it breaks something.">P-02 · hard to undo</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-high"><i aria-hidden="true"></i>High</span><span class="sub">On the CISA KEV list: exploited in the wild; Its worst path starts on the internet</span></div>
+<div class="conf"><span class="k">Tested</span> <strong>Pen test, 28 Oct: Exploited</strong><span class="sub">Spring4Shell payload wrote a web shell to the tracking portal&#x27;s staging copy.</span></div>
+<p class="verdict">Not fixed yet. It closes only when a rescan no longer detects it.</p><details><summary>History (2 events)</summary><ul class="hist"><li><span class="mono">2026-11-05</span> contained · Spring4Shell signature turned on in the WAF by the SOAR playbook.</li>
+<li><span class="mono">2026-11-18</span> in progress (Commerce Engineering) · Upgrade to Spring 5.3.18 scheduled with the next release.</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="verified_closed approval"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-006</span> ops-agent-role <span class="state s-good">Verified closed</span></p><p class="fix-what"><span class="fid" data-tip="Agent identity has AdministratorAccess on the production AWS account"><span class="mono">F-0016</span></span> Agent identity has AdministratorAccess on the production AWS account</p><p class="facts"><span><strong>P1</strong></span><span>SLA 7 days, due 12 Nov</span><span>Owner: Cloud Platform</span><span>4 paths, worst 85.5</span></p><blockquote class="explain">F-0016 on ops-agent-role (aws iam role) sits on 4 attack paths to AWS production account and Orders database (RDS), the worst scoring 85.5 of 100. Fixing it alone removes 85.5 points, 19.7% of the exposure index.<span class="sub">Grounded: every ID and number it cites (F-0016, 4, 85.5, 100, 19.7%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-approval">Needs approval: Change board</span> <span class="k">Fix</span> Replace AdministratorAccess with a least-privilege policy limited to the build pipeline&#x27;s resources. <span class="rule mono" data-tip="P-05: The fix cuts privileges on a production identity or touches a crown jewel or the domain controller. A named approver signs off, then the owner makes the change in a change window. Why: A wrong cut can stop production or lock admins out, and is hard to undo quickly.">P-05 · hard to undo</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-medium"><i aria-hidden="true"></i>Medium</span><span class="sub">Its worst path starts on the internet; 2 of 6 hops on that path come from discovery, not a network map</span></div>
+<p class="verdict">Verified closed 21 Nov, 16 days after the ticket opened: the rescan no longer sees it, and it removed 12.0 points of exposure on top of the other verified fixes.</p><details><summary>History (4 events)</summary><ul class="hist"><li><span class="mono">2026-11-06</span> approval requested</li>
+<li><span class="mono">2026-11-17</span> approved (Cloud Platform)</li>
+<li><span class="mono">2026-11-20</span> reported fixed (Platform Engineering) · AdministratorAccess replaced with a scoped build policy.</li>
+<li><span class="mono">2026-11-21</span> rescan: not_detected</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="verified_closed manual"><span class="rank">P1</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-007</span> Ops tools server <span class="state s-good">Verified closed</span></p><p class="fix-what"><span class="fid" data-tip="Ops tools server answers MCP requests without authentication"><span class="mono">D-012</span><span class="rule">rule AI-MCP-001</span></span> Ops tools server answers MCP requests without authentication</p><p class="facts"><span><strong>P1</strong></span><span>SLA 7 days, due 12 Nov</span><span>Owner: Platform Engineering</span><span>4 paths, worst 85.5</span></p><blockquote class="explain">D-012 on Ops tools server sits on 4 attack paths to AWS production account and Orders database (RDS), the worst scoring 85.5 of 100. Fixing it alone removes 40.5 points, 9.3% of the exposure index.<span class="sub">Grounded: every ID and number it cites (D-012, 4, 85.5, 100, 40.5, 9.3%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-automatic">Automatic</span> <span class="k">Containment</span> Allow only the hosts discovery saw using it, at the firewall. <span class="rule mono" data-tip="P-03: An MCP server or vector database answers without authentication. Limit it to the hosts discovery saw using it, automatically; the owner adds authentication. Why: A firewall rule built from observed clients rarely breaks anything and is one click to undo.">P-03</span> <span class="done">✓ done 5 Nov: Firewall rule limits the ops tools server to the two hosts discovery saw using it.</span></li>
+<li><span class="mode m-manual">Owner fixes</span> <span class="k">Fix</span> Require authentication (OAuth 2.1 per the MCP authorization spec, or mTLS) and bind the server to a private interface. <span class="rule mono" data-tip="P-03: An MCP server or vector database answers without authentication. Limit it to the hosts discovery saw using it, automatically; the owner adds authentication. Why: A firewall rule built from observed clients rarely breaks anything and is one click to undo.">P-03</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-medium"><i aria-hidden="true"></i>Medium</span><span class="sub">Seen directly by discovery (config or read-only probe); Its worst path starts on the internet; 2 of 6 hops on that path come from discovery, not a network map</span></div>
+<p class="verdict">Verified closed 26 Nov, 21 days after the ticket opened: the rescan no longer sees it, and it removed no extra exposure: other verified fixes had already cut its paths.</p><details><summary>History (3 events)</summary><ul class="hist"><li><span class="mono">2026-11-05</span> contained · Firewall rule limits the ops tools server to the two hosts discovery saw using it.</li>
+<li><span class="mono">2026-11-25</span> reported fixed (Platform Engineering) · OAuth added; server bound to the private interface.</li>
+<li><span class="mono">2026-11-26</span> rescan: not_detected</li>
+</ul>
+</details>
+</div>
+</li>
+<li class="fix ticket" data-tags="open manual"><span class="rank">P2</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-008</span> analytics-mcp 0.2.0 <span class="state s-open">Open</span></p><p class="fix-what"><span class="fid" data-tip="analytics-mcp 0.2.0 answers MCP requests without authentication"><span class="mono">D-010</span><span class="rule">rule AI-MCP-001</span></span> analytics-mcp 0.2.0 answers MCP requests without authentication</p><p class="facts"><span><strong>P2</strong></span><span>SLA 14 days, due 19 Nov <strong class=late>overdue</strong></span><span>Owner: Data Team</span><span>2 paths, worst 59.8</span></p><blockquote class="explain">D-010 on analytics-mcp 0.2.0 sits on 2 attack paths to Warehouse management database, the worst scoring 59.8 of 100. Fixing it alone removes 3.2 points, 0.7% of the exposure index. A test on record already exploited it.<span class="sub">Grounded: every ID and number it cites (D-010, 0.2, 2, 59.8, 100, 3.2, 0.7%) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-automatic">Automatic</span> <span class="k">Containment</span> Allow only the hosts discovery saw using it, at the firewall. <span class="rule mono" data-tip="P-03: An MCP server or vector database answers without authentication. Limit it to the hosts discovery saw using it, automatically; the owner adds authentication. Why: A firewall rule built from observed clients rarely breaks anything and is one click to undo.">P-03</span></li>
+<li><span class="mode m-manual">Owner fixes</span> <span class="k">Fix</span> Require authentication (OAuth 2.1 per the MCP authorization spec, or mTLS) and bind the server to a private interface. <span class="rule mono" data-tip="P-03: An MCP server or vector database answers without authentication. Limit it to the hosts discovery saw using it, automatically; the owner adds authentication. Why: A firewall rule built from observed clients rarely breaks anything and is one click to undo.">P-03</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-medium"><i aria-hidden="true"></i>Medium</span><span class="sub">Seen directly by discovery (config or read-only probe); Its worst path starts on the internet; 2 of 4 hops on that path come from discovery, not a network map</span></div>
+<div class="conf"><span class="k">Tested</span> <strong>Pen test, 28 Oct: Exploited</strong><span class="sub">From the corporate network the tester listed tables through analytics-mcp with no credentials.</span></div>
+<p class="verdict">Not fixed yet. It closes only when a rescan no longer detects it.</p></div>
+</li>
+<li class="fix ticket" data-tags="verified_closed manual"><span class="rank">P3</span><div class="fix-main"><p class="fix-title"><span class="mono tid">T-009</span> pdf-tools-mcp on dev-laptops <span class="state s-good">Verified closed</span></p><p class="fix-what"><span class="fid" data-tip="pdf-tools-mcp on dev-laptops: plain-text secret in PDF_API_KEY"><span class="mono">D-019</span><span class="rule">rule AI-MCP-005</span></span> pdf-tools-mcp on dev-laptops: plain-text secret in PDF_API_KEY</p><p class="facts"><span><strong>P3</strong></span><span>SLA 30 days, due 5 Dec</span><span>Owner: Engineering IT</span><span>0 paths, worst 0.0</span></p><blockquote class="explain">D-019 on pdf-tools-mcp on dev-laptops is on no ranked attack path today.<span class="sub">Grounded: every ID and number it cites (D-019) is in the ticket&#x27;s evidence. Written by: template.</span></blockquote><ul class="acts"><li><span class="mode m-automatic">Automatic</span> <span class="k">Containment</span> Rotate the exposed secret and revoke its sessions. <span class="rule mono" data-tip="P-01: A secret or credential is exposed. Rotate it and revoke sessions automatically; the owner moves it to a secret store. Why: Rotation is quick, reversible and stops reuse at once; it is what an analyst would do anyway.">P-01</span> <span class="done">✓ done 5 Nov: PDF_API_KEY rotated and old key revoked by the SOAR playbook.</span></li>
+<li><span class="mode m-manual">Owner fixes</span> <span class="k">Fix</span> Rotate the secret and load it from the OS keychain or a secrets manager instead of the config file. <span class="rule mono" data-tip="P-01: A secret or credential is exposed. Rotate it and revoke sessions automatically; the owner moves it to a secret store. Why: Rotation is quick, reversible and stops reuse at once; it is what an analyst would do anyway.">P-01</span></li>
+</ul>
+<div class="conf"><span class="k">Confidence it is real</span> <span class="lvl l-low"><i aria-hidden="true"></i>Low</span><span class="sub">Seen directly by discovery (config or read-only probe); On no ranked attack path</span></div>
+<p class="verdict">Verified closed 13 Nov, 8 days after the ticket opened: the rescan no longer sees it, and it removed no extra exposure: other verified fixes had already cut its paths.</p><details><summary>History (3 events)</summary><ul class="hist"><li><span class="mono">2026-11-05</span> contained · PDF_API_KEY rotated and old key revoked by the SOAR playbook.</li>
+<li><span class="mono">2026-11-12</span> reported fixed (Engineering IT) · Key moved to the OS keychain.</li>
+<li><span class="mono">2026-11-13</span> rescan: not_detected</li>
+</ul>
+</details>
+</div>
+</li>
+</ol>
+</div>
+<div class="two"><div class="card"><h3>Where AI is used, and where it is not</h3><div class="scroll"><table class="mid"><thead><tr><th>Step</th><th>Decided by</th><th>Why</th></tr>
+</thead>
+<tbody><tr><td>Finding, scoring and ranking paths</td><td><strong>Deterministic engine</strong></td><td class="muted">Customers and auditors must get the same answer twice, with the reason for every point.</td></tr>
+<tr><td>Choosing which discovery leads to probe first</td><td><strong>Claude, optional, inside a fence</strong></td><td class="muted">Saves probe budget. It picks only from leads the crawler built and never sees untrusted text.</td></tr>
+<tr><td>Writing why a ticket matters</td><td><strong>Template, or Claude with a grounding check</strong></td><td class="muted">Saves analyst time. A draft that cites a CVE, ID or number not in the evidence is dropped.</td></tr>
+<tr><td>Which lane an action takes</td><td><strong>Fixed policy rules P-01 to P-06</strong></td><td class="muted">Who may act on their own is a business decision, so it is written down, not inferred.</td></tr>
+<tr><td>Confidence that an exposure is real</td><td><strong>Rules over evidence, then a recorded test</strong></td><td class="muted">Shown with its reasons so an owner can argue with it; a test result outranks the rules.</td></tr>
+<tr><td>Closing a ticket</td><td><strong>Rescan result only</strong></td><td class="muted">Risk going down has to be measured, not reported. An owner&#x27;s &quot;done&quot; opens a rescan, nothing more.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="card"><h3>Evaluations</h3><p class="note">9 of 9 ticket explanations passed the grounding check. Confidence is rated before any test, then compared with the tests on record: high should mostly be exploited and low mostly blocked. No high-confidence call was blocked in a test; medium is where the rules are least sure.</p><div class="scroll"><table><thead><tr><th>Confidence before testing</th><th class="n">Tested</th><th class="n">Exploited</th><th class="n">Rate</th></tr>
+</thead>
+<tbody><tr><td><span class="lvl l-high"><i aria-hidden="true"></i>High</span></td><td class="n">4</td><td class="n">4</td><td class="n">100%</td></tr>
+<tr><td><span class="lvl l-medium"><i aria-hidden="true"></i>Medium</span></td><td class="n">3</td><td class="n">2</td><td class="n">67%</td></tr>
+<tr><td><span class="lvl l-low"><i aria-hidden="true"></i>Low</span></td><td class="n">2</td><td class="n">0</td><td class="n">0%</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="card"><h3>Action policy</h3><p class="note">Only containment that is quick to undo runs on its own. Permanent fixes always go to a person, and nothing an AI writes can change a lane.</p><div class="scroll"><table class="wide"><thead><tr><th>Rule</th><th>When</th><th>What happens</th><th>Why</th></tr>
+</thead>
+<tbody><tr><td class="mono">P-01</td><td>A secret or credential is exposed</td><td>Rotate it and revoke sessions automatically; the owner moves it to a secret store</td><td class="muted">Rotation is quick, reversible and stops reuse at once; it is what an analyst would do anyway.</td></tr>
+<tr><td class="mono">P-02</td><td>A CVE on the CISA KEV list sits on an internet-facing asset</td><td>Turn on a WAF or IPS signature or the vendor mitigation automatically; the owner patches</td><td class="muted">Exploitation is already happening in the wild; a signature can be switched off if it breaks something.</td></tr>
+<tr><td class="mono">P-03</td><td>An MCP server or vector database answers without authentication</td><td>Limit it to the hosts discovery saw using it, automatically; the owner adds authentication</td><td class="muted">A firewall rule built from observed clients rarely breaks anything and is one click to undo.</td></tr>
+<tr><td class="mono">P-04</td><td>An AI agent can act on outside input with no human approval</td><td>The agent&#x27;s business owner approves the change before it is made</td><td class="muted">Adding an approval step changes a business workflow; security should not change it alone.</td></tr>
+<tr><td class="mono">P-05</td><td>The fix cuts privileges on a production identity or touches a crown jewel or the domain controller</td><td>A named approver signs off, then the owner makes the change in a change window</td><td class="muted">A wrong cut can stop production or lock admins out, and is hard to undo quickly.</td></tr>
+<tr><td class="mono">P-06</td><td>Anything else</td><td>The asset owner fixes it within the ticket&#x27;s SLA</td><td class="muted">Default: the owner knows the system best.</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
 <section id="ai" class="panel" role="tabpanel" aria-labelledby="tab-ai" tabindex="-1"><div class="sec-head"><h2>AI inventory</h2><p class=lede>19 AI components found, 8 of them in no inventory. 25 risk flags: 7 critical, 11 high, 7 medium.</p></div>
 <div class="stats"><div class="stat"><span class="num">5</span><span>AI agents</span><span class="sub">1 in no inventory</span></div>
 <div class="stat"><span class="num">9</span><span>MCP servers</span><span class="sub">3 in no inventory</span></div>
@@ -2900,7 +3082,7 @@ Cuts 40.0 points (9.2%), index after: 92.4" tabindex="0"><div class="hb-label"><
 <div class="fw-row"><strong>OWASP Agentic Top 10</strong><span class="fw" data-tip="Agent Goal Hijack">ASI01</span> <span class="fw" data-tip="Tool Misuse and Exploitation">ASI02</span> <span class="fw" data-tip="Identity and Privilege Abuse">ASI03</span> <span class="fw" data-tip="Agentic Supply Chain Vulnerabilities">ASI04</span> <span class="fw" data-tip="Unexpected Code Execution">ASI05</span> <span class="fw" data-tip="Memory and Context Poisoning">ASI06</span></div>
 <div class="fw-row"><strong>OWASP LLM Top 10 2025</strong><span class="fw" data-tip="Prompt Injection">LLM01</span> <span class="fw" data-tip="Sensitive Information Disclosure">LLM02</span> <span class="fw" data-tip="Supply Chain">LLM03</span> <span class="fw" data-tip="Data and Model Poisoning">LLM04</span> <span class="fw" data-tip="Excessive Agency">LLM06</span> <span class="fw" data-tip="Vector and Embedding Weaknesses">LLM08</span></div>
 </div>
-<p class="note">Threat intelligence: CISA KEV catalog 2026.10.30 (14 entries used), 35 CVE records, EPSS unavailable: CVSS used as fallback.</p><p class="note">The same data is available as JSON (<span class="mono">--format json</span>), checked against <span class="mono">schema/scan-result.schema.json</span> version 1.1, for SOAR and ticketing tools.</p></div>
+<p class="note">Threat intelligence: CISA KEV catalog 2026.10.30 (14 entries used), 35 CVE records, EPSS unavailable: CVSS used as fallback.</p><p class="note">The same data is available as JSON (<span class="mono">--format json</span>), checked against <span class="mono">schema/scan-result.schema.json</span> version 1.2, for SOAR and ticketing tools.</p></div>
 </div>
 </details>
 </footer>

@@ -313,6 +313,8 @@ def _header(v: _View) -> str:
 def _tabs(v: _View) -> str:
     tabs = [("overview", "Overview", None), ("paths", "Attack paths", len(v.r["paths"])),
             ("fixes", "Fix plan", len(v.r["remediation_plan"]))]
+    if v.r.get("remediation_loop"):
+        tabs.append(("loop", "Remediation loop", len(v.r["remediation_loop"]["tickets"])))
     if v.discovery:
         tabs.append(("ai", "AI inventory", v.s["ai_components"]))
     links = "".join(
@@ -989,6 +991,177 @@ def _cvss(v: _View) -> str:
             f'<tbody>{trs}{extra}</tbody></table></div></div></div>')
 
 
+# --- remediation loop ---------------------------------------------------------------
+
+STATES = {
+    "open": ("Open", "s-open"), "awaiting_approval": ("Awaiting approval", "s-wait"), "approved": ("Approved", "s-wait"),
+    "in_progress": ("In progress", "s-open"), "reported_fixed": ("Reported fixed", "s-wait"),
+    "reopened": ("Reopened by rescan", "s-bad"), "verified_closed": ("Verified closed", "s-good"),
+}
+MODE_TAG = {"automatic": "Automatic", "approval": "Needs approval", "manual": "Owner fixes"}
+METHODS = {"bas": "BAS", "pen_test": "Pen test", "ai_red_team": "AI red team"}
+AI_USES = [
+    ("Finding, scoring and ranking paths", "Deterministic engine",
+     "Customers and auditors must get the same answer twice, with the reason for every point."),
+    ("Choosing which discovery leads to probe first", "Claude, optional, inside a fence",
+     "Saves probe budget. It picks only from leads the crawler built and never sees untrusted text."),
+    ("Writing why a ticket matters", "Template, or Claude with a grounding check",
+     "Saves analyst time. A draft that cites a CVE, ID or number not in the evidence is dropped."),
+    ("Which lane an action takes", "Fixed policy rules P-01 to P-06",
+     "Who may act on their own is a business decision, so it is written down, not inferred."),
+    ("Confidence that an exposure is real", "Rules over evidence, then a recorded test",
+     "Shown with its reasons so an owner can argue with it; a test result outranks the rules."),
+    ("Closing a ticket", "Rescan result only",
+     "Risk going down has to be measured, not reported. An owner's \"done\" opens a rescan, nothing more."),
+]
+
+
+def _day(stamp: str | None) -> str:
+    try:
+        d = datetime.fromisoformat(stamp or "")
+    except ValueError:
+        return stamp or ""
+    return f"{d.day} {d:%b}"
+
+
+def _state(name: str) -> str:
+    label, cls = STATES.get(name, (words(name), "s-open"))
+    return f'<span class="state {cls}">{e(label)}</span>'
+
+
+def _ticket(v: _View, t: dict) -> str:
+    head = (f'<p class="fix-title"><span class="mono tid">{e(t["id"])}</span> {e(short(t["asset_name"]))} '
+            f'{_state(t["state"])}</p>')
+    what = f'<p class="fix-what">{v.fid(t["finding"])} {e(v.title(t["finding"], t["title"] or ""))}</p>'
+    sla = f'SLA {t["sla_days"]} days, due {_day(t["due"])}'
+    facts = [f'<span><strong>{e(t["priority"])}</strong></span>', f'<span>{e(sla)}'
+             f'{" <strong class=late>overdue</strong>" if t["sla_breached"] else ""}</span>',
+             f'<span>Owner: {e(t["owner"])}</span>',
+             f'<span>{plural(len(t["paths"]), "path")}, worst {num(t["worst_path_score"])}</span>']
+    acts = []
+    done = t["automatic_actions_done"]
+    for a in t["actions"]:
+        who = f": {a['approver']}" if a.get("approver") else ""
+        rev = "" if a["reversible"] else " · hard to undo"
+        status = ""
+        if a["mode"] == "automatic" and done:
+            status = f' <span class="done">✓ done {e(_day(done[0]["date"]))}{": " + e(done[0]["note"]) if done[0].get("note") else ""}</span>'
+        acts.append(f'<li><span class="mode m-{e(a["mode"])}">{e(MODE_TAG[a["mode"]] + who)}</span> '
+                    f'<span class="k">{e(a["kind"].capitalize())}</span> {e(a["text"])} '
+                    f'<span class="rule mono"{tip(_rule_text(v, a["rule"]))}>{e(a["rule"])}{e(rev)}</span>{status}</li>')
+    conf = t["confidence"]
+    conf_html = (f'<div class="conf"><span class="k">Confidence it is real</span> {level(conf["level"])}'
+                 f'<span class="sub">{e("; ".join(conf["reasons"]))}</span></div>')
+    val = t.get("validation")
+    if val:
+        mark = "Exploited" if val["result"] == "exploited" else "Blocked by a control"
+        conf_html += (f'<div class="conf"><span class="k">Tested</span> <strong>{e(METHODS.get(val["method"], val["method"]))}, '
+                      f'{e(_day(val["date"]))}: {e(mark)}</strong><span class="sub">{e(val["evidence"])}</span></div>')
+    if t["state"] == "verified_closed":
+        extra = (f"removed {num(t['risk_removed'])} points of exposure on top of the other verified fixes"
+                 if t["risk_removed"] else "removed no extra exposure: other verified fixes had already cut its paths")
+        verdict = f'Verified closed {_day(t["closed_on"])}, {t["days_to_verified"]} days after the ticket opened: the rescan no longer sees it, and it {extra}.'
+    elif t["state"] == "reopened":
+        verdict = f'The owner reported it fixed, but the rescan still sees it: {t["state_note"] or "no reason recorded"}'
+    else:
+        verdict = "Not fixed yet. It closes only when a rescan no longer detects it."
+    ex = t["explanation"]
+    cites = ", ".join(ex["cited"]) or "nothing"
+    gnote = (f"Grounded: every ID and number it cites ({cites}) is in the ticket's evidence. Written by: {ex['source']}."
+             if ex["grounded"] else f'Not grounded: {", ".join(ex["unsupported"])}')
+    if ex.get("note"):
+        gnote += f" {ex['note']}."
+    hist = "".join(f'<li><span class="mono">{e(h["date"])}</span> {e(words(h["event"]))}'
+                   f'{": " + e(h.get("result", "")) if h.get("result") else ""}'
+                   f'{" (" + e(h["by"]) + ")" if h.get("by") else ""}{" · " + e(h["note"]) if h.get("note") else ""}</li>'
+                   for h in t["history"])
+    history = f'<details><summary>History ({len(t["history"])} events)</summary><ul class="hist">{hist}</ul></details>' if hist else ""
+    return (f'<li class="fix ticket" data-tags="{e(t["state"])} {e(t["lane"])}"><span class="rank">{e(t["priority"])}</span>'
+            f'<div class="fix-main">{head}{what}<p class="facts">{"".join(facts)}</p>'
+            f'<blockquote class="explain">{e(ex["text"])}<span class="sub">{e(gnote)}</span></blockquote>'
+            f'<ul class="acts">{"".join(acts)}</ul>{conf_html}<p class="verdict">{e(verdict)}</p>{history}</div></li>')
+
+
+def _rule_text(v: _View, rule_id: str) -> str:
+    for r in v.r["remediation_loop"]["policy"]:
+        if r["id"] == rule_id:
+            return f"{r['id']}: {r['when']}. {r['does']}. Why: {r['why']}"
+    return rule_id
+
+
+def _loop(v: _View) -> str:
+    L = v.r["remediation_loop"]
+    m, ev, tickets = L["metrics"], L["evaluation"], L["tickets"]
+    st = m["states"]
+    lede = (f"Each fix becomes a ticket with an owner, an SLA and the paths it cuts. A fixed policy decides what runs on "
+            f"its own, what needs a named approver and what the owner does. A ticket closes only when a rescan no longer "
+            f"sees the finding. Status as of {_day(L['as_of'])} {L['as_of'][:4]}, {plural(len(tickets), 'ticket')} opened "
+            f"{_day(L['opened'])}.")
+
+    def stat(big: str, line: str, note: str) -> str:
+        return f'<div class="kpi"><span class="num">{e(big)}</span><p class="kpi-label">{e(line)}</p><p class="kpi-note">{e(note)}</p></div>'
+
+    gap = round(m["exposure_index_verified"] - m["exposure_index_claimed"], 1)
+    stats = [
+        stat(f'{num(m["exposure_index_start"])} → {num(m["exposure_index_verified"])}',
+             f'Exposure index, verified ({MINUS}{m["verified_reduction_pct"]:g}%)',
+             f'Owners report {num(m["exposure_index_claimed"])} ({MINUS}{m["claimed_reduction_pct"]:g}%); '
+             f'{num(gap)} points are not confirmed by a rescan yet'),
+        stat(f'{st["verified_closed"]} of {m["tickets"]}', "tickets verified closed",
+             f'{st["reopened"]} reopened by rescan, {st["awaiting_approval"]} awaiting approval, '
+             f'{st["open"] + st["in_progress"]} open or in progress'),
+        stat(f'{m["median_days_to_verified"] if m["median_days_to_verified"] is not None else "n/a"} days',
+             "median time to a verified fix", "from ticket to a clean rescan"),
+        stat(f'{m["automatic_actions_done"]} automatic', "containment actions run",
+             f'all reversible; {m["lanes"]["approval"]} fixes need a named approver'),
+        stat(f'{m["sla_breached"]} overdue', "tickets past their SLA",
+             f'{plural(m["proven_open"], "exposure")} a test already exploited still open'
+             if m["proven_open"] else "no exposure a test exploited is still open"),
+    ]
+    flow = [("Ticketed", m["tickets"]),
+            ("Contained automatically", sum(1 for t in tickets if t["automatic_actions_done"])),
+            ("Fix reported by owner", st["reported_fixed"] + st["reopened"] + st["verified_closed"]),
+            ("Verified by rescan", st["verified_closed"])]
+    rows = "".join(f'<div class="hb-row"><div class="hb-label">{e(k)}</div><div class="hb-track"><span class="hb-fill'
+                   f'{" ref" if i == 0 else ""}" style="width:{pct(n, m["tickets"])}"></span></div>'
+                   f'<div class="hb-val">{n}</div></div>' for i, (k, n) in enumerate(flow))
+    funnel = (f'<div class="card chart"><h3>Where the tickets are</h3><div class="hb" role="img" aria-label="'
+              f'{e(", ".join(f"{k}: {n}" for k, n in flow))}">{rows}</div></div>')
+
+    counts = Counter(t["state"] for t in tickets)
+    chips = filters("ticketlist", [("all", "All", len(tickets))] +
+                    [(k, STATES[k][0], counts.get(k, 0)) for k in STATES], "Filter tickets by state")
+    queue = f'<div class="card">{chips}<ol class="fixes" id="ticketlist">{"".join(_ticket(v, t) for t in tickets)}</ol></div>'
+
+    policy_rows = "".join(f'<tr><td class="mono">{e(r["id"])}</td><td>{e(r["when"])}</td><td>{e(r["does"])}</td>'
+                          f'<td class="muted">{e(r["why"])}</td></tr>' for r in L["policy"])
+    ai_rows = "".join(f'<tr><td>{e(a)}</td><td><strong>{e(b)}</strong></td><td class="muted">{e(c)}</td></tr>'
+                      for a, b, c in AI_USES)
+    calib = "".join(
+        f'<tr><td>{level(c["level"])}</td><td class="n">{c["tested"]}</td><td class="n">{c["exploited"]}</td>'
+        f'<td class="n">{(str(round(100 * c["exploited"] / c["tested"])) + "%") if c["tested"] else "n/a"}</td></tr>'
+        for c in ev["confidence_vs_tests"])
+    misses = ev["high_confidence_blocked"]
+    rejected = f", and {ev['ai_drafts_rejected']} AI drafts were rejected" if ev["ai_drafts_rejected"] else ""
+    eval_note = (f'{ev["explanations_grounded"]} of {ev["explanations"]} ticket explanations passed the grounding check'
+                 f'{rejected}. '
+                 "Confidence is rated before any test, then compared with the tests on record: high should mostly be "
+                 "exploited and low mostly blocked. " +
+                 (f"High-confidence calls a test blocked: {', '.join(misses)}." if misses else
+                  "No high-confidence call was blocked in a test; medium is where the rules are least sure."))
+    decide = (f'<div class="two"><div class="card"><h3>Where AI is used, and where it is not</h3><div class="scroll">'
+              f'<table class="mid"><thead><tr><th>Step</th><th>Decided by</th><th>Why</th></tr></thead><tbody>{ai_rows}'
+              f'</tbody></table></div></div><div class="card"><h3>Evaluations</h3><p class="note">{e(eval_note)}</p>'
+              f'<div class="scroll"><table><thead><tr><th>Confidence before testing</th><th class="n">Tested</th>'
+              f'<th class="n">Exploited</th><th class="n">Rate</th></tr></thead><tbody>{calib}</tbody></table></div></div></div>'
+              f'<div class="card"><h3>Action policy</h3><p class="note">Only containment that is quick to undo runs on its '
+              f'own. Permanent fixes always go to a person, and nothing an AI writes can change a lane.</p><div class="scroll">'
+              f'<table class="wide"><thead><tr><th>Rule</th><th>When</th><th>What happens</th><th>Why</th></tr></thead>'
+              f'<tbody>{policy_rows}</tbody></table></div></div>')
+    body = f'<div class="stats">{"".join(stats)}</div>{funnel}{queue}{decide}'
+    return panel("loop", "Remediation loop", e(lede), body)
+
+
 # --- AI inventory -------------------------------------------------------------------
 
 def _reach(v: _View, item: dict) -> list[str]:
@@ -1225,6 +1398,8 @@ def render_html(report: dict, *, standalone: bool = True, tour: bool = False, ho
     """
     v = _View(report)
     parts = [_sprite(), _header(v), _tabs(v), "<main>", _overview(v), _paths(v), _fixes(v)]
+    if report.get("remediation_loop"):
+        parts.append(_loop(v))
     if v.discovery:
         parts.append(_inventory(v))
     parts += ["</main>", _proof(v)]
@@ -1486,6 +1661,23 @@ th:last-child,td:last-child{padding-right:0}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 tr.hl td{background:var(--sunken);font-weight:600}
 tr.hl td:first-child{padding-left:.7rem}
+.tid{color:var(--muted);font-weight:600}
+.state{display:inline-block;margin-left:.4rem;font-size:.75rem;font-weight:650;padding:1px 8px;border-radius:999px;border:1px solid var(--axis);vertical-align:2px;white-space:nowrap}
+.s-good{border-color:var(--good);color:var(--good)}
+.s-bad{border-color:var(--critical);color:var(--critical)}
+.s-wait{border-color:var(--warning)}
+.late{color:var(--critical)}
+.acts{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.8125rem}
+.acts .k,.conf .k{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.05em;margin-right:.25rem}
+.mode{font-size:.75rem;font-weight:650;padding:1px 8px;border-radius:4px;background:var(--sunken);white-space:nowrap}
+.m-automatic{background:var(--violet-tint);color:var(--ink)}
+.m-approval{border:1px solid var(--warning)}
+.acts .rule{color:var(--muted);font-size:.75rem;margin-left:.25rem}
+.acts .done{color:var(--good);font-size:.75rem}
+.conf{font-size:.8125rem;display:grid;gap:2px}
+.explain{margin:0;padding:.5rem .9rem;border-left:3px solid var(--blue);background:var(--sunken);border-radius:0 6px 6px 0;font-size:.875rem;display:grid;gap:.3rem}
+.verdict{font-size:.8125rem;font-weight:600}
+.hist{margin:0;padding-left:1.1rem;font-size:.8125rem;color:var(--ink-2);display:grid;gap:2px}
 .yes{font-weight:650}
 .no{color:var(--muted)}
 .steps td:nth-child(3){min-width:18rem}

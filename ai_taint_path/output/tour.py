@@ -18,7 +18,7 @@ from __future__ import annotations
 from urllib.parse import urlsplit
 
 from ..engine.toxic import PHRASES
-from .html import _View, e, num, plural, short
+from .html import MINUS, _View, e, num, plural, short
 
 ARTICLES = {"agent": "an AI agent", "mcp_server": "an MCP server", "knowledge_base": "a knowledge base",
             "vector_store": "a vector database"}
@@ -136,10 +136,31 @@ def tour_steps(v: _View) -> list[dict]:
         add(f"{plural(len(plan), 'fix', 'fixes')} cut exposure by {s['plan']['reduction_pct']}%", fixes,
             "#fixes .chart", "tab:fixes seg:fixviews:plan")
 
+    loop = r.get("remediation_loop")
+    if loop and loop["tickets"]:
+        m = loop["metrics"]
+        add("From a plan to a verified fix",
+            "A plan is not a result. The remediation loop turns each fix into a ticket with an owner and an SLA, "
+            "and closes it only when a rescan agrees.", "#tab-loop", "tab:fixes seg:fixviews:plan" if plan else home,
+            "Click Remediation loop, or press Next.", click=True)
+        add("Claimed versus verified",
+            f"Owners' reports would put the exposure index at {num(m['exposure_index_claimed'])}. Rescans confirm "
+            f"{num(m['exposure_index_verified'])}, {MINUS}{m['verified_reduction_pct']:g}% from the start. "
+            f"{plural(m['reopened'], 'ticket')} reopened because the rescan still saw the flaw.", "#loop .stats", "tab:loop")
+        add("Each ticket shows who acts",
+            "Reversible containment runs on its own, permanent fixes go to the owner, and business-changing ones need "
+            "a named approver. The explanation on top is checked so it cites only facts in the evidence.",
+            "#ticketlist > li:first-child", "tab:loop")
+        add("Where AI is used, and how it is checked",
+            "Scores, lanes and closure are decided by rules. AI drafts text and orders probes, and each use has an "
+            "evaluation: grounding for explanations, and confidence compared with recorded tests.",
+            "#loop .two", "tab:loop")
+
     if v.discovery:
         add("Where did the AI come from?",
             "Discovery reads MCP client configs and cloud AI exports, then sends read-only probes to the hosts in "
-            "scope. The AI inventory lists what it found.", "#tab-ai", "tab:fixes seg:fixviews:plan" if plan else home,
+            "scope. The AI inventory lists what it found.", "#tab-ai",
+            "tab:loop" if loop and loop["tickets"] else "tab:fixes seg:fixviews:plan" if plan else home,
             "Click AI inventory, or press Next.", click=True)
         add("An AI bill of materials",
             f"{plural(s['ai_components'], 'AI component')}, {s['ai_not_registered']} of them in no inventory. The "

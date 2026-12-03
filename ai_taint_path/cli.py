@@ -59,6 +59,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--no-discovery", action="store_true", help="rank with scanner and CMDB data only (the baseline)")
     s.add_argument("--tour", action="store_true", help="with --format html: add a guided tour, for demos")
     s.add_argument("--tour-home", metavar="URL", help="with --tour: the page the demo links back to")
+    s.add_argument("--explain", choices=["template", "claude"], default="template",
+                   help="who writes each ticket's explanation; a Claude draft must pass the grounding check "
+                        "or the template text is used (needs ANTHROPIC_API_KEY)")
     d = sub.add_parser("discover", help="run discovery only")
     common(d)
     d.add_argument("--format", choices=["table", "json"], default="table")
@@ -73,7 +76,12 @@ def main(argv: list[str] | None = None) -> int:
     except AgentError as exc:
         print(f"ai-taint-path: {exc}", file=sys.stderr)
         return 2
-    report = build_report(result, top=getattr(args, "top", 10), generated_at=args.generated_at)
+    writer = None
+    if getattr(args, "explain", "template") == "claude":
+        from .loop.explain import ClaudeExplainer
+
+        writer = ClaudeExplainer(model=args.model or os.environ.get("AI_TAINT_PATH_MODEL"))
+    report = build_report(result, top=getattr(args, "top", 10), generated_at=args.generated_at, writer=writer)
 
     if args.command == "discover":
         if args.format == "json":

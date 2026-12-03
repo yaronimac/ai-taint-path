@@ -56,14 +56,14 @@ def test_the_home_link_is_the_only_way_out(report):
 def test_every_step_points_at_something_on_the_page(report):
     page = render_html(report, tour=True)
     steps = tour_steps(_View(report))
-    assert len(steps) == 16
+    assert len(steps) == 20
     assert steps[0]["target"] == "" and steps[-1]["target"] == "", "the tour opens and closes with a centred card"
     for step in steps:
         assert step["title"] and step["body"]
         assert present(step["target"], page) == [], step["title"]
         assert {token.split(":")[0] for token in step["setup"].split()} <= COMMANDS
         assert bool(step["do"]) or not step["click"], "a step that waits for a click says what to click"
-    assert sum(step["click"] for step in steps) == 4  # a path, the scanner switch, two tabs
+    assert sum(step["click"] for step in steps) == 5  # a path, the scanner switch, three tabs
 
 
 def test_tour_follows_the_report(report):

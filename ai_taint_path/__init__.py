@@ -2,4 +2,4 @@
 knowledge bases and identities to the systems that matter, and ranks the
 attack paths it finds."""
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"

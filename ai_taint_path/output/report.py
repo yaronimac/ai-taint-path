@@ -16,7 +16,7 @@ from ..engine.toxic import toxic_combinations
 from ..frameworks import framework_of
 from ..model import AI_KINDS, ROOT
 
-SCHEMA_VERSION = "1.1"
+SCHEMA_VERSION = "1.2"
 
 
 def _display_path(path) -> str:
@@ -96,7 +96,8 @@ def _cvss_view(r: ScanResult, on_paths: dict) -> list[dict]:
             for i, f in enumerate(cves, start=1)]
 
 
-def build_report(r: ScanResult, *, top: int = 10, generated_at: str | None = None) -> dict:
+def build_report(r: ScanResult, *, top: int = 10, generated_at: str | None = None, loop: bool = True,
+                 writer=None) -> dict:
     ai_ids = {n.id for n in r.nodes.values() if n.kind in AI_KINDS}
     jewels = [n for n in r.nodes.values() if n.crown_jewel]
     index = exposure_index(r.paths)
@@ -190,6 +191,10 @@ def build_report(r: ScanResult, *, top: int = 10, generated_at: str | None = Non
             "cvss_top10": cvss_view[:10],
         },
     }
+    if loop:
+        from ..loop import build_loop
+
+        report["remediation_loop"] = build_loop(r, report, writer=writer)
     return report
 
 
